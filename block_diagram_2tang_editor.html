@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Block Diagram 2 Tầng Đồng Bộ 5 Bộ Môn (KT · F&amp;B · KC 4×4 · MEP · QCVN) — Nhà Hàng 100 Chỗ</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .bd-svg { user-select: none; touch-action: none; }
+    .blk-group { cursor: grab; }
+    .blk-group:active { cursor: grabbing; }
+    .resize-handle { cursor: nwse-resize; }
+    @keyframes flowDash { to { stroke-dashoffset: -1.6; } }
+    .flow-anim { animation: flowDash 1.4s linear infinite; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1560px] mx-auto p-3 sm:p-4 space-y-3">
+
+    <!-- Top Header & Synchronized 5-Discipline Presets -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">ĐỒNG BỘ 5 BỘ MÔN</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Block Diagram 2 Tầng — Kiến Trúc F&amp;B · Kết Cấu BTCT 4×4 · MEP · QCVN</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Chiều cao tầng đồng bộ <b>H = 3.80 m</b> (thông thủy 2.95 m · trần KT 710 mm ≥ 490 mm · cột 400×400 không mảnh) · 3 phòng MEP + Tủ điện T2 (5.7% GFA) · 6 Shaft/Riser ngoài vùng chọc thủng cột (c+2d) · Thẩm tra trực tiếp 15 tiêu chí liên ngành.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs shrink-0">
+        <button id="preset-1" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">PA-1: Modular 4×4 (L/Z)</button>
+        <button id="preset-2" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">PA-2: Modular 4×4 (Chữ C)</button>
+        <button id="preset-3" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">PA-3: Lô phố (Đối chiếu)</button>
+        <button id="btn-undo" title="Hoàn tác" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]">↩</button>
+        <button id="btn-reset" title="Khôi phục mặc định" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]">↺</button>
+      </div>
+    </header>
+
+    <!-- Live 6-Card Multi-Discipline KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+        <div class="text-[var(--muted-foreground)]">Tổng GFA · Cao tầng</div>
+        <div id="kpi-gfa" class="text-sm font-bold font-mono tabular-nums mt-0.5">459.5 m²</div>
+        <div id="kpi-gfa-sub" class="text-[var(--muted-foreground)] font-mono">T1 248 + T2 212 · H=3.8m</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+        <div class="text-[var(--muted-foreground)]">Hiệu dụng NFA / GT</div>
+        <div id="kpi-nfa" class="text-sm font-bold font-mono tabular-nums mt-0.5">351.8 m²</div>
+        <div id="kpi-eff" class="text-[var(--success)] font-mono">76.6% NFA · 13.7% GT</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+        <div class="text-[var(--muted-foreground)]">Chỗ ngồi · Luồng bếp</div>
+        <div id="kpi-seats" class="text-sm font-bold font-mono tabular-nums mt-0.5">100 chỗ</div>
+        <div id="kpi-seats-sub" class="text-[var(--muted-foreground)] font-mono">T1: 56 · T2: 44 · 0 cắt</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+        <div class="text-[var(--muted-foreground)]">Kết cấu BTCT 4×4</div>
+        <div id="kpi-struct" class="text-sm font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">16 cột 400²</div>
+        <div id="kpi-struct-sub" class="text-[var(--muted-foreground)] font-mono">Console 1.5m (0.33)</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+        <div class="text-[var(--muted-foreground)]">MEP &amp; Shaft (c+2d)</div>
+        <div id="kpi-mep" class="text-sm font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">5.3% GFA</div>
+        <div id="kpi-mep-sub" class="text-[var(--muted-foreground)] font-mono">6 Shaft · 0 va cột</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+        <div class="text-[var(--muted-foreground)]">Thẩm tra 5 bộ môn</div>
+        <div id="kpi-status" class="text-sm font-bold font-mono mt-0.5 text-[var(--success)]">15/15 PASS</div>
+        <div id="kpi-status-sub" class="text-[var(--muted-foreground)] font-mono">CLI: 81/81 PASS</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+
+      <!-- Left 8 cols: Layer Controls + Dual Synchronized Floor Diagrams + Legend -->
+      <div class="xl:col-span-8 space-y-3">
+        <!-- Controls Bar -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="preset-desc" class="font-medium text-[var(--foreground)]"></div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="flex items-center gap-1 cursor-pointer font-semibold text-rose-400"><input id="chk-struct" type="checkbox" checked class="accent-rose-500" /> Lưới cột BTCT 4×4</label>
+              <label class="flex items-center gap-1 cursor-pointer font-semibold text-cyan-400"><input id="chk-mep" type="checkbox" checked class="accent-cyan-400" /> Lớp MEP (Shaft · Ống)</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="chk-sync" type="checkbox" checked class="accent-[var(--primary)]" /> Đồng bộ lõi</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="chk-ghost" type="checkbox" checked class="accent-[var(--primary)]" /> Bóng tầng kia</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="chk-anim" type="checkbox" checked class="accent-[var(--primary)]" /> Động luồng</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="chk-diag" type="checkbox" checked class="accent-[var(--primary)]" /> Phân tán thang</label>
+            </div>
+          </div>
+          <!-- 5 Circulation Flows Filter Strip -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)]">
+            <span class="font-semibold text-[var(--muted-foreground)] mr-1">5 Luồng di chuyển:</span>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)]/60 cursor-pointer">
+              <input id="flw-guest" type="checkbox" checked class="accent-sky-400" />
+              <span class="w-2.5 h-1 rounded-full inline-block" style="background:#38bdf8"></span>1. Khách (FOH)
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)]/60 cursor-pointer">
+              <input id="flw-service" type="checkbox" checked class="accent-emerald-400" />
+              <span class="w-2.5 h-1 rounded-full inline-block" style="background:#22c55e"></span>2. Ra món / Thu hồi
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)]/60 cursor-pointer">
+              <input id="flw-logistics" type="checkbox" checked class="accent-teal-400" />
+              <span class="w-2.5 h-1 rounded-full inline-block" style="background:#10b981"></span>3. Nhập hàng / Rác
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)]/60 cursor-pointer">
+              <input id="flw-staff" type="checkbox" checked class="accent-fuchsia-400" />
+              <span class="w-2.5 h-1 rounded-full inline-block" style="background:#e879f9"></span>4. Nhân viên
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)]/60 cursor-pointer">
+              <input id="flw-egress" type="checkbox" checked class="accent-yellow-400" />
+              <span class="w-2.5 h-1 rounded-full inline-block" style="background:#facc15"></span>5. Thoát nạn PCCC
+            </label>
+            <button id="btn-flow-all" class="ml-auto px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px]">Bật/Tắt hết</button>
+          </div>
+        </div>
+
+        <!-- Dual Floor SVG Canvases -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- FLOOR 1 -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+            <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold text-sm">TẦNG 1 (±0.00 → +3.80 m)</span>
+                <span id="f1-hdr-info" class="ml-2 font-mono text-[var(--muted-foreground)]">248.0 m² · GT 13.7%</span>
+              </div>
+              <span id="f1-seats-badge" class="px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-mono font-semibold">56 chỗ</span>
+            </div>
+            <div class="p-2 flex-1 flex items-center justify-center" style="background:#0c1422;">
+              <svg id="svg-f1" class="bd-svg w-full" style="max-height:600px;" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+            <div class="px-3 py-1.5 border-t border-[var(--border)] flex justify-between text-xs text-[var(--muted-foreground)] font-mono">
+              <span>↓ NAM: Hiên đón 1.5m · FDC PCCC · MEP-01/03</span>
+              <span>↑ BẮC: Nhập hàng · Bẫy mỡ GT · Ống khói 1T</span>
+            </div>
+          </div>
+
+          <!-- FLOOR 2 -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+            <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold text-sm">TẦNG 2 (+3.80 → +7.60 m)</span>
+                <span id="f2-hdr-info" class="ml-2 font-mono text-[var(--muted-foreground)]">211.5 m² · GT 13.7%</span>
+              </div>
+              <span id="f2-seats-badge" class="px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-mono font-semibold">44 chỗ</span>
+            </div>
+            <div class="p-2 flex-1 flex items-center justify-center" style="background:#0c1422;">
+              <svg id="svg-f2" class="bd-svg w-full" style="max-height:600px;" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+            <div class="px-3 py-1.5 border-t border-[var(--border)] flex justify-between text-xs text-[var(--muted-foreground)] font-mono">
+              <span>↓ NAM: Console VIP 1.5m · Sân thượng ĐN</span>
+              <span>↑ BẮC: Mái bếp 1T (VRF+Gen · SH-EXH)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend & MEP Summary Strip -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Phân khu &amp; Kết cấu:</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#22c55e"></span>FOH</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#a855f7"></span>VIP</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#3b82f6"></span>BOH</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#06b6d4"></span>WC</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#f59e0b"></span>Admin/NV</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#ef4444"></span>Phòng MEP</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#eab308"></span>Lõi đứng</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block border border-white" style="background:#f43f5e"></span>Cột BTCT 400²</span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3 rounded-sm inline-block border border-rose-400/50 border-dashed" style="background:rgba(244,63,94,0.12)"></span>Vùng c+2d</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-1.5 border-t border-[var(--border)]/60">
+            <span class="font-semibold text-cyan-400">Hệ thống MEP đồng bộ:</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block border border-cyan-300" style="background:#0891b2"></span>SH-HVAC (DOAS 1.0×0.8m)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block border border-sky-300" style="background:#0284c7"></span>SH-PLB / SH-KIT (Nước)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block border border-amber-300" style="background:#d97706"></span>SH-ELC (Điện khô)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block border border-red-300" style="background:#dc2626"></span>SH-FP (PCCC)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block border border-orange-300" style="background:#ea580c"></span>SH-EXH (Thải bếp 1T)</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-0.5 inline-block border-t-2 border-dashed" style="border-color:#22d3ee"></span>Tuyến ống DOAS/VRF dọc hành lang</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 cols: Live 3D Axonometric + MEP/Struct Spec Card + Block Editor + 15-Check Validator + Export -->
+      <aside class="xl:col-span-4 space-y-3">
+        <!-- Live 3D Isometric Massing Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-3.5 py-2 border-b border-[var(--border)] flex items-center justify-between text-xs">
+            <h2 class="text-sm font-bold">Phối cảnh Khối 3D &amp; Lõi Kỹ Thuật</h2>
+            <span id="iso-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)]">PA-1 Modular 4×4</span>
+          </div>
+          <div class="p-2 flex items-center justify-center" style="background:#0c1422;">
+            <svg id="svg-iso" class="w-full" style="height:190px;" viewBox="-120 -38 560 288" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+
+        <!-- Synchronized Technical Parameters Card (Struct + MEP + QCVN) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs space-y-1.5">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-1">
+            <h2 class="text-sm font-bold">Thông số Kỹ Thuật Đồng Bộ (CLI Verified)</h2>
+            <span class="font-mono text-[11px] text-[var(--success)] font-semibold">81/81 PASS</span>
+          </div>
+          <div id="tech-spec-grid" class="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px]">
+            <div><span class="text-[var(--muted-foreground)]">Cao tầng / Thông thủy:</span> <b>3.80m / 2.95m</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Trần KT (Plenum):</span> <b class="text-[var(--success)]">710 ≥ 490mm</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Hệ lạnh HVAC:</span> <b>VRF+DOAS 32.8T</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Tải điện / Dự phòng:</span> <b>75kVA / 15kVA</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Sprinkler TCVN 7336:</span> <b>~21 đầu/T · 1 Riser</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Cấp/Thoát nước:</span> <b>1 vùng · DN100 2.1%</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Kết cấu BTCT B30:</span> <b>C1 400² · D 250×450</b></div>
+            <div><span class="text-[var(--muted-foreground)]">Thang 22 bậc:</span> <b>172.7×280mm (QCVN)</b></div>
+          </div>
+        </div>
+
+        <!-- Block Property Editor -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
+            <h2 class="text-sm font-bold">Chỉnh sửa Block đang chọn</h2>
+            <button id="btn-add-block" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--primary)]/20 font-medium">+ Thêm block</button>
+          </div>
+          <div id="ed-empty" class="text-[var(--muted-foreground)] py-1 hidden">Nhấp vào một block để chỉnh kích thước, vị trí hoặc chuyển tầng.</div>
+          <div id="ed-form" class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span id="ed-code" class="font-mono font-bold text-sm text-[var(--primary)]">FOH-03A</span>
+                <span id="ed-zone-badge" class="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono">FOH</span>
+              </div>
+              <span id="ed-area-live" class="font-mono font-bold text-sm">40.85 m²</span>
+            </div>
+            <input id="ed-name" type="text" class="w-full px-2 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)]" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <label class="block"><span class="text-[var(--muted-foreground)]">X (m)</span><input id="ed-x" type="number" step="0.25" class="w-full mt-0.5 px-1.5 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono" /></label>
+              <label class="block"><span class="text-[var(--muted-foreground)]">Y (m)</span><input id="ed-y" type="number" step="0.25" class="w-full mt-0.5 px-1.5 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono" /></label>
+              <label class="block"><span class="text-[var(--muted-foreground)]">Rộng W</span><input id="ed-w" type="number" step="0.25" min="0.5" class="w-full mt-0.5 px-1.5 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono" /></label>
+              <label class="block"><span class="text-[var(--muted-foreground)]">Sâu D</span><input id="ed-d" type="number" step="0.25" min="0.5" class="w-full mt-0.5 px-1.5 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono" /></label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block"><span class="text-[var(--muted-foreground)]">Số chỗ ngồi</span><input id="ed-seats" type="number" step="1" min="0" max="100" class="w-full mt-0.5 px-2 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono" /></label>
+              <label class="block"><span class="text-[var(--muted-foreground)]">Mục tiêu (m²)</span><input id="ed-target" type="number" step="0.5" min="0" class="w-full mt-0.5 px-2 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono" /></label>
+            </div>
+            <div class="flex gap-2 pt-0.5">
+              <button id="btn-swap-floor" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:bg-[var(--primary)]/20 font-medium">⇅ Chuyển T1 ↔ T2</button>
+              <button id="btn-del-block" class="px-2.5 py-1.5 rounded-lg border border-[var(--error)]/40 text-[var(--error)] hover:bg-[var(--error)]/10 font-medium">Xóa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live 15-Rule 5-Discipline Compliance Checklist -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
+            <h2 class="text-sm font-bold">Kiểm định Trực tiếp 5 Bộ Môn (15 tiêu chí)</h2>
+            <span id="chk-summary-badge" class="font-mono text-[11px] font-bold text-[var(--success)]">15/15 PASS</span>
+          </div>
+          <ul id="checks-list" class="space-y-0.5 max-h-[300px] overflow-y-auto pr-1"></ul>
+        </div>
+
+        <!-- Export for Step 2 -->
+        <div class="bg-[var(--card)] border border-[var(--primary)]/40 rounded-xl p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Chốt Đồng Bộ → Xuất CAD (KT·KC·MEP) &amp; PDF</h2>
+            <span id="copy-toast" class="text-[var(--success)] font-semibold hidden">✓ Đã sao chép!</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            JSON chứa đủ tọa độ <b>Kiến trúc + Lưới BTCT 4×4 + 6 Shaft/3 Phòng MEP + H=3.8m</b>. Bấm sao chép dán vào chat hoặc nhắn <b>"Duyệt PA-1 xuất lại bộ CAD &amp; PDF có bản vẽ MEP"</b>.
+          </p>
+          <div class="flex gap-2">
+            <button id="btn-copy-json" class="flex-1 px-3 py-2 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">📋 Sao chép JSON 5 bộ môn</button>
+            <button id="btn-dl-json" class="px-3 py-2 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">⬇ Tải .json</button>
+          </div>
+          <details>
+            <summary class="cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Xem trước JSON đồng bộ 5 bộ môn</summary>
+            <pre id="json-preview" class="mt-2 p-2 rounded bg-[var(--secondary)] font-mono text-[11px] overflow-x-auto max-h-40"></pre>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const ZONE_STYLE = {
+  FOH:  {fill:"#14532d", stroke:"#4ade80", text:"#dcfce7"},
+  VIP:  {fill:"#4c1d95", stroke:"#c084fc", text:"#f3e8ff"},
+  BOH:  {fill:"#1e3a5f", stroke:"#60a5fa", text:"#dbeafe"},
+  SAN:  {fill:"#164e63", stroke:"#22d3ee", text:"#cffafe"},
+  ADM:  {fill:"#78350f", stroke:"#fbbf24", text:"#fef3c7"},
+  MEP:  {fill:"#7f1d1d", stroke:"#f87171", text:"#fee2e2"},
+  CORE: {fill:"#713f12", stroke:"#facc15", text:"#fef9c3"}
+};
+
+const SHAFT_STYLE = {
+  hvac:            {fill:"#0891b2", stroke:"#67e8f9", text:"#ecfeff", tag:"HVAC"},
+  plumbing:        {fill:"#0284c7", stroke:"#7dd3fc", text:"#f0f9ff", tag:"PLB"},
+  electrical:      {fill:"#b45309", stroke:"#fcd34d", text:"#fffbeb", tag:"ELC"},
+  fire:            {fill:"#b91c1c", stroke:"#fca5a5", text:"#fef2f2", tag:"FP"},
+  kitchen_exhaust: {fill:"#c2410c", stroke:"#fdba74", text:"#fff7ed", tag:"EXH"}
+};
+
+const PRESETS = {
+  "1": {
+    key: "1",
+    badge: "PA-1 Modular 4×4 (5 Bộ Môn)",
+    desc: "PA-1 ĐỒNG BỘ 5 BỘ MÔN (459.5 m² · H=3.80m · NFA 69.8% · GT 20.6% · MEP 5.7%) — Lưới BTCT 4×4 (16 cột 400² · dầm 250×450 · console 1.5m), bổ sung Phòng bơm PCCC MEP-03 (8.75m²) & Tủ điện tầng 2 EL-T2, 6 Shaft ngoài vùng chọc thủng cột (c+2d), ống khói bếp đi thẳng mái 1T!",
+    bbox: {w: 16.0, d: 17.0},
+    storyHeightM: 3.8,
+    clearHeightM: 2.95,
+    slabMm: 140,
+    beamDropMm: 310,
+    mainDuctDepthMm: 200,
+    cantileverM: 1.5,
+    backspanM: 4.5,
+    structGrid: {xs:[0, 5.5, 11.0, 16.0], ys:[1.5, 6.0, 11.5, 17.0], xLbl:["A","B","C","D"], yLbl:["1","2","3","4"], colSizeM: 0.4},
+    poly1: [[0,1.5],[16.0,1.5],[16.0,17.0],[0,17.0]],
+    poly2: [[0,0],[9.0,0],[9.0,1.5],[11.0,1.5],[11.0,6.0],[16.0,6.0],[16.0,11.5],[11.0,11.5],[11.0,17.0],[0,17.0]],
+    outdoor: {
+      1: [
+        {x:0, y:0, w:9.0, d:1.5, label:"HIÊN ĐÓN 13.5m² (DƯỚI CONSOLE 1.5m)", kind:"plaza"},
+        {x:11.0, y:0, w:5.0, d:1.5, label:"SÂN KT NAM · BỂ NGẦM PCCC", kind:"mep_ext"}
+      ],
+      2: [
+        {x:11.0, y:1.5, w:5.0, d:4.5, label:"SÂN THƯỢNG ĐN\nTERRACE 22.5m²", kind:"terrace"},
+        {x:11.0, y:11.5, w:5.0, d:5.5, label:"MÁI BẾP 1T 27.5m²\nVRF 32.8T + GEN 15kVA", kind:"roof"}
+      ]
+    },
+    mepOutdoorTags: {
+      1: [
+        {x:13.5, y:0.15, label:"FDC PCCC", color:"#f87171"},
+        {x:16.0, y:14.4, label:"BẪY MỠ GT", color:"#38bdf8", side:"E"}
+      ],
+      2: [
+        {x:13.5, y:12.2, label:"SÂN DÀN NÓNG VRF", color:"#22d3ee"},
+        {x:9.75, y:11.2, label:"GIÓ TƯƠI OA (≥5.5m)", color:"#34d399"}
+      ]
+    },
+    mepShafts: [
+      {id:"sh-plb",  code:"SH-PLB",  name:"Gen WC xếp chồng (600×850mm · DN100+VTR)", type:"plumbing",        floors:[1,2], x:0.10,  y:6.60,  w:0.60, d:0.85, fireHr:2.0},
+      {id:"sh-kit",  code:"SH-KIT",  name:"Gen Nước Bếp/Pantry/WC NV (600×900mm)",   type:"plumbing",        floors:[1,2], x:7.80,  y:12.10, w:0.60, d:0.90, fireHr:2.0},
+      {id:"sh-hvac", code:"SH-HVAC", name:"Trục DOAS & Thải chung (1.0×0.8m · FD)",  type:"hvac",            floors:[1,2], x:9.60,  y:12.90, w:1.00, d:0.80, fireHr:2.0},
+      {id:"sh-elc",  code:"SH-ELC",  name:"Trục Điện & ELV khô (0 ống nước)",        type:"electrical",      floors:[1,2], x:13.60, y:6.65,  w:0.60, d:0.75, fireHr:2.0},
+      {id:"sh-fp",   code:"SH-FP",   name:"Trục Sprinkler DN100 & Standpipe",        type:"fire",            floors:[1,2], x:13.60, y:7.60,  w:0.55, d:0.65, fireHr:2.0},
+      {id:"sh-exh",  code:"SH-EXH",  name:"Hút mỡ Type I (Thép hàn · Mái 1T +1.2m)", type:"kitchen_exhaust", floors:[1],   x:14.40, y:15.60, w:0.90, d:0.70, fireHr:2.0}
+    ],
+    mepTrunks: {
+      1: [
+        {kind:"hvac", pts:[[10.1,12.9],[10.1,10.9],[3.25,10.9],[3.25,4.8],[8.0,4.8]], label:"DOAS/VRF (Trần HL)"},
+        {kind:"hvac", pts:[[10.1,10.9],[13.0,10.9]], label:""},
+        {kind:"fire", pts:[[14.7,6.0],[13.9,7.6],[13.9,10.6],[3.5,10.6]], label:"Sprinkler TCVN 7336"},
+        {kind:"plb",  pts:[[0.4,6.6],[0.4,12.5],[7.8,12.5],[13.5,12.5],[16.0,14.4]], label:"Thoát 2.1% → GT"}
+      ],
+      2: [
+        {kind:"hvac", pts:[[10.1,12.9],[10.1,10.9],[3.4,10.9],[3.4,4.4],[8.5,4.4]], label:"DOAS/VRF T2"},
+        {kind:"hvac", pts:[[10.1,10.9],[13.2,10.9]], label:""},
+        {kind:"fire", pts:[[13.9,7.9],[13.9,10.6],[3.5,10.6]], label:"Sprinkler T2"},
+        {kind:"elec", pts:[[14.2,7.0],[13.2,10.4],[3.6,10.4]], label:"Cáp nhánh ≤18.5m"}
+      ]
+    },
+    corridors: {
+      1: [
+        {x:2.5, y:4.8, w:1.5, d:6.7, label:"HUB 1.5m"},
+        {x:2.5, y:10.3, w:11.0, d:1.2, label:"HL PHỤC VỤ & TRỤC MEP 1.2m"},
+        {x:0.0, y:13.7, w:11.0, d:0.8, label:"HL BẾP"}
+      ],
+      2: [
+        {x:2.75, y:4.0, w:1.25, d:7.5, label:"HUB T2"},
+        {x:2.5, y:10.3, w:11.0, d:1.2, label:"HL NỐI THANG 1 ↔ THANG 2 & MEP"}
+      ]
+    },
+    blocks: [
+      // FLOOR 1 (248.0 m2 — Pure 4x4 Modular + Full Synchronized MEP!)
+      {id:"p1-foh01",code:"FOH-01",name:"Sảnh đón & Lễ tân",floor:1,zone:"FOH",x:0,y:1.5,w:5.5,d:3.3,seats:0,target:18.0,doors:[{side:"S",pos:0.5,tag:"VÀO"},{side:"N",pos:0.65},{side:"E",pos:0.5}]},
+      {id:"p1-foh02",code:"FOH-02",name:"Quầy Bar & Chờ",floor:1,zone:"FOH",x:5.5,y:1.5,w:5.5,d:3.3,seats:0,target:16.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.5}]},
+      {id:"p1-foh03a2",code:"FOH-03A2",name:"Cánh ăn ĐN T1 (8c)",floor:1,zone:"FOH",x:11.0,y:1.5,w:2.5,d:4.0,seats:8,target:10.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.5}]},
+      {id:"p1-mep01",code:"MEP-01",name:"Điện MSB 75kVA · FACP · MDF (Khô · REI 150)",floor:1,zone:"MEP",x:13.5,y:1.5,w:2.5,d:2.5,seats:0,target:6.25,mepDry:true,doors:[{side:"S",pos:0.5,tag:"EI60"}]},
+      {id:"p1-mep03",code:"MEP-03",name:"Bơm PCCC & Nước SH (REI 150 · 8.75m²)",floor:1,zone:"MEP",x:13.5,y:4.0,w:2.5,d:3.5,seats:0,target:9.0,doors:[{side:"E",pos:0.5,tag:"PCCC"}]},
+      {id:"p1-san02",code:"SAN-02",name:"WC Tiếp cận (Ø1500 + Gen)",floor:1,zone:"SAN",x:0,y:4.8,w:2.5,d:2.7,seats:0,target:4.0,doors:[{side:"E",pos:0.5,tag:"NKT"}]},
+      {id:"p1-st1",code:"STAIR-1",name:"Thang chính / TN1 (22b)",floor:1,zone:"CORE",x:0,y:7.5,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"E",pos:0.35}]},
+      {id:"p1-foh03a",code:"FOH-03A",name:"Phòng ăn T1 (+3 xe lăn)",floor:1,zone:"FOH",x:4.0,y:6.0,w:9.5,d:4.3,seats:48,target:55.0,doors:[{side:"W",pos:0.45},{side:"N",pos:0.18},{side:"N",pos:0.84}]},
+      {id:"p1-st2",code:"STAIR-2",name:"Thang TN2 + Riser PCCC",floor:1,zone:"CORE",x:13.5,y:7.5,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"W",pos:0.8},{side:"E",pos:0.8}]},
+      // BOH Modular North Band (16.0 x 5.5 = 88.0 m2)
+      {id:"p1-boh01",code:"BOH-01",name:"Tiếp nhận & Cân",floor:1,zone:"BOH",x:0,y:14.5,w:3.0,d:2.5,seats:0,target:7.0,doors:[{side:"N",pos:0.5},{side:"S",pos:0.5}]},
+      {id:"p1-boh03",code:"BOH-03",name:"Kho mát + Đông",floor:1,zone:"BOH",x:3.0,y:14.5,w:4.5,d:2.5,seats:0,target:10.0,doors:[{side:"S",pos:0.5}]},
+      {id:"p1-boh05",code:"BOH-05",name:"Sơ chế (Tách 2 khu)",floor:1,zone:"BOH",x:7.5,y:14.5,w:3.5,d:2.5,seats:0,target:10.0,doors:[{side:"S",pos:0.5},{side:"E",pos:0.5}]},
+      {id:"p1-boh02",code:"BOH-02",name:"Kho khô (EI 60)",floor:1,zone:"BOH",x:0,y:11.5,w:2.5,d:2.2,seats:0,target:6.0,doors:[{side:"N",pos:0.5,tag:"EI60"}]},
+      {id:"p1-boh04",code:"BOH-04",name:"Kho rượu vang",floor:1,zone:"BOH",x:2.5,y:11.5,w:2.0,d:2.2,seats:0,target:5.0,doors:[{side:"N",pos:0.5}]},
+      {id:"p1-boh07",code:"BOH-07",name:"Ra món & Đệm OUT",floor:1,zone:"BOH",x:4.5,y:11.5,w:2.5,d:2.0,seats:0,target:7.0,doors:[{side:"S",pos:0.45,tag:"OUT"},{side:"N",pos:0.5},{side:"E",pos:0.5}]},
+      {id:"p1-dumb",code:"DUMB",name:"Thang tời + SH-KIT",floor:1,zone:"CORE",x:7.0,y:11.5,w:1.5,d:1.5,seats:0,target:2.0,core:true,doors:[{side:"W",pos:0.5}]},
+      {id:"p1-boh08",code:"BOH-08",name:"Khu Rửa bát 82°C",floor:1,zone:"BOH",x:8.5,y:11.5,w:5.0,d:2.0,seats:0,target:9.0,doors:[{side:"S",pos:0.7,tag:"IN"},{side:"E",pos:0.5}]},
+      {id:"p1-boh09",code:"BOH-09",name:"Kho rác làm mát",floor:1,zone:"BOH",x:13.5,y:11.5,w:2.5,d:2.0,seats:0,target:4.0,doors:[{side:"W",pos:0.5},{side:"E",pos:0.5}]},
+      {id:"p1-boh06",code:"BOH-06",name:"Bếp Nóng & Lạnh (Mái 1T)",floor:1,zone:"BOH",x:11.0,y:13.5,w:5.0,d:3.5,seats:0,target:20.0,doors:[{side:"W",pos:0.25},{side:"W",pos:0.65},{side:"N",pos:0.72}]},
+      // FLOOR 2 (211.5 m2 — Economical 1.5m Cantilever + 22.5m2 SE Terrace + Synchronized MEP!)
+      {id:"p1-vip1",code:"FOH-04A",name:"VIP 1 (Console 1.5m)",floor:2,zone:"VIP",x:0,y:0,w:4.5,d:4.0,seats:8,target:16.75,doors:[{side:"N",pos:0.72}]},
+      {id:"p1-vip2",code:"FOH-04B",name:"VIP 2 (Gộp 16c)",floor:2,zone:"VIP",x:4.5,y:0,w:4.5,d:4.0,seats:8,target:16.75,doors:[{side:"N",pos:0.3}]},
+      {id:"p1-ws",code:"FOH-05A",name:"Lounge Terrace",floor:2,zone:"VIP",x:9.0,y:1.5,w:2.0,d:3.0,seats:0,target:6.0,doors:[{side:"N",pos:0.5},{side:"E",pos:0.5,tag:"TER"}]},
+      {id:"p1-san01",code:"SAN-01",name:"WC Khách T2 (Xếp chồng)",floor:2,zone:"SAN",x:0,y:4.0,w:2.75,d:3.5,seats:0,target:10.0,doors:[{side:"E",pos:0.5}]},
+      {id:"p1-st1-2",code:"STAIR-1",name:"Thang chính / TN1 (22b)",floor:2,zone:"CORE",x:0,y:7.5,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"E",pos:0.35}]},
+      {id:"p1-foh03b",code:"FOH-03B",name:"Phòng ăn T2 (View Terrace)",floor:2,zone:"FOH",x:4.0,y:6.0,w:9.5,d:4.3,seats:28,target:42.0,doors:[{side:"W",pos:0.45},{side:"S",pos:0.85,tag:"TER"},{side:"N",pos:0.2},{side:"N",pos:0.84}]},
+      {id:"p1-elt2",code:"EL-T2",name:"Tủ Điện & IDF T2 (Khô · NEC 1.2m)",floor:2,zone:"MEP",x:13.5,y:6.5,w:2.0,d:1.0,seats:0,target:1.5,mepDry:true,doors:[{side:"S",pos:0.5,tag:"EL"}]},
+      {id:"p1-st2-2",code:"STAIR-2",name:"Thang TN2 + Riser PCCC",floor:2,zone:"CORE",x:13.5,y:7.5,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"W",pos:0.8}]},
+      {id:"p1-pan",code:"FOH-05B",name:"Pantry / Soạn đồ T2",floor:2,zone:"BOH",x:4.5,y:11.5,w:2.5,d:2.0,seats:0,target:5.0,doors:[{side:"S",pos:0.5,tag:"PV"},{side:"E",pos:0.5}]},
+      {id:"p1-dumb-2",code:"DUMB",name:"Thang tời + SH-KIT",floor:2,zone:"CORE",x:7.0,y:11.5,w:1.5,d:1.5,seats:0,target:2.0,core:true,doors:[{side:"W",pos:0.5}]},
+      {id:"p1-adm01",code:"ADM-01",name:"VP Quản lý & Bếp trưởng",floor:2,zone:"ADM",x:0,y:13.5,w:3.5,d:3.5,seats:0,target:10.0,doors:[{side:"E",pos:0.3}]},
+      {id:"p1-adm02",code:"ADM-02",name:"Locker & Nghỉ ca NV",floor:2,zone:"ADM",x:3.5,y:14.5,w:4.5,d:2.5,seats:0,target:11.0,doors:[{side:"S",pos:0.5}]},
+      {id:"p1-san03",code:"SAN-03",name:"WC & Tắm NV",floor:2,zone:"SAN",x:8.0,y:14.5,w:3.0,d:2.5,seats:0,target:5.0,doors:[{side:"S",pos:0.5}]},
+      {id:"p1-mep02",code:"MEP-02",name:"Phòng DOAS / ERV (H=3.35m · OA)",floor:2,zone:"MEP",x:8.5,y:11.5,w:2.5,d:2.5,seats:0,target:6.25,doors:[{side:"W",pos:0.7}]}
+    ]
+  },
+
+  "2": {
+    key: "2",
+    badge: "PA-2 Modular 4×4 (Chữ C · 5 BM)",
+    desc: "PA-2 MODULAR CHỮ C ĐỒNG BỘ 5 BỘ MÔN (428.0 m² · H=3.80m · NFA 70.6% · GT 19.6% · MEP 5.7%) — Sân Vườn Trong 22.5m² + Console 1.5m (Lc/Lback=0.33 PASS), bổ sung MEP-03 Bơm PCCC (6.0m²) & EL-T2, 6 Shaft ngoài vùng c+2d & Mái bếp 1T 40m² đặt VRF+Gen!",
+    bbox: {w: 16.0, d: 17.0},
+    storyHeightM: 3.8,
+    clearHeightM: 2.95,
+    slabMm: 140,
+    beamDropMm: 310,
+    mainDuctDepthMm: 200,
+    cantileverM: 1.5,
+    backspanM: 4.5,
+    structGrid: {xs:[0, 5.5, 11.0, 16.0], ys:[1.5, 6.0, 11.5, 17.0], xLbl:["A","B","C","D"], yLbl:["1","2","3","4"], colSizeM: 0.4},
+    poly1: [[0,1.5],[16.0,1.5],[16.0,6.0],[11.5,6.0],[11.5,11.0],[16.0,11.0],[16.0,17.0],[0,17.0]],
+    poly2: [[0,0],[16.0,0],[16.0,6.0],[11.5,6.0],[11.5,11.0],[14.0,11.0],[14.0,14.5],[0,14.5]],
+    outdoor: {
+      1: [
+        {x:11.5, y:6.0, w:4.5, d:5.0, label:"SÂN VƯỜN TRONG\nCOURTYARD 22.5m²", kind:"plaza"},
+        {x:0, y:0, w:11.0, d:1.5, label:"HIÊN ĐÓN 16.5m² (CONSOLE 1.5m)", kind:"plaza"},
+        {x:11.0, y:0, w:5.0, d:1.5, label:"SÂN KT · FDC PCCC & BỂ NGẦM", kind:"mep_ext"}
+      ],
+      2: [
+        {x:11.5, y:6.0, w:4.5, d:5.0, label:"THÔNG TẦNG VƯỜN\nCOURTYARD 22.5m²", kind:"terrace"},
+        {x:0, y:14.5, w:16.0, d:2.5, label:"MÁI BẾP 1T 40m² · VRF + GEN 15kVA & ỐNG KHÓI THẲNG MÁI", kind:"roof"}
+      ]
+    },
+    mepOutdoorTags: {
+      1: [
+        {x:14.5, y:0.75, label:"FDC + BỂ PCCC", color:"#f87171"},
+        {x:16.0, y:13.0, label:"BẪY MỠ GT", color:"#38bdf8", side:"E"}
+      ],
+      2: [
+        {x:4.5, y:15.75, label:"DÀN NÓNG VRF + GEN 15kVA", color:"#22d3ee"},
+        {x:9.8, y:14.4, label:"GIÓ TƯƠI OA", color:"#34d399"}
+      ]
+    },
+    mepShafts: [
+      {id:"c-sh-plb",  code:"SH-PLB",  name:"Gen WC xếp chồng (600×850mm)",           type:"plumbing",        floors:[1,2], x:0.10,  y:6.60,  w:0.60, d:0.85, fireHr:2.0},
+      {id:"c-sh-kit",  code:"SH-KIT",  name:"Gen Nước Bếp/Pantry/WC NV",               type:"plumbing",        floors:[1,2], x:7.80,  y:12.10, w:0.60, d:0.90, fireHr:2.0},
+      {id:"c-sh-hvac", code:"SH-HVAC", name:"Trục DOAS & Thải chung (1.0×0.8m · FD)",  type:"hvac",            floors:[1,2], x:8.60,  y:13.30, w:1.00, d:0.80, fireHr:2.0},
+      {id:"c-sh-elc",  code:"SH-ELC",  name:"Trục Điện & ELV khô (0 ống nước)",        type:"electrical",      floors:[1,2], x:13.20, y:4.20,  w:0.60, d:0.75, fireHr:2.0},
+      {id:"c-sh-fp",   code:"SH-FP",   name:"Trục Sprinkler DN100 & Standpipe",        type:"fire",            floors:[1,2], x:12.00, y:11.15, w:0.55, d:0.65, fireHr:2.0},
+      {id:"c-sh-exh",  code:"SH-EXH",  name:"Hút mỡ Type I (Thép hàn · Mái 1T +1.2m)", type:"kitchen_exhaust", floors:[1],   x:13.00, y:15.30, w:0.90, d:0.70, fireHr:2.0}
+    ],
+    mepTrunks: {
+      1: [
+        {kind:"hvac", pts:[[9.1,13.3],[9.1,10.9],[3.25,10.9],[3.25,4.8],[9.0,4.8]], label:"DOAS/VRF"},
+        {kind:"fire", pts:[[14.5,5.0],[12.3,11.15],[3.4,10.6]], label:"Sprinkler"},
+        {kind:"plb",  pts:[[0.4,6.6],[0.4,12.5],[7.8,12.5],[16.0,12.5]], label:"Thoát 2.1% → GT"}
+      ],
+      2: [
+        {kind:"hvac", pts:[[9.1,13.3],[9.1,10.7],[3.4,10.7],[3.4,4.5],[12.0,4.5]], label:"DOAS/VRF T2"},
+        {kind:"fire", pts:[[12.3,11.15],[3.5,10.4]], label:"Sprinkler T2"},
+        {kind:"elec", pts:[[13.5,4.6],[9.0,4.8],[3.6,10.4]], label:"Cáp nhánh ≤18m"}
+      ]
+    },
+    corridors: {
+      1: [
+        {x:2.5, y:4.8, w:1.5, d:6.7, label:"HL ÔM SÂN 1.5m"},
+        {x:2.5, y:10.3, w:9.0, d:1.2, label:"HL PHỤC VỤ & MEP"},
+        {x:0.0, y:13.7, w:11.0, d:0.8, label:"HL BẾP"}
+      ],
+      2: [
+        {x:2.75, y:4.0, w:1.25, d:7.5, label:"HUB T2"},
+        {x:2.5, y:10.0, w:9.0, d:1.5, label:"HL CHÍNH T2 & MEP"}
+      ]
+    },
+    blocks: [
+      // FLOOR 1 (225.5 m2 — Pure 4x4 Modular + Synchronized MEP!)
+      {id:"c1-foh01",code:"FOH-01",name:"Sảnh đón & Lễ tân",floor:1,zone:"FOH",x:0,y:1.5,w:5.5,d:3.3,seats:0,target:18.0,doors:[{side:"S",pos:0.5,tag:"VÀO"},{side:"N",pos:0.65},{side:"E",pos:0.5}]},
+      {id:"c1-foh02",code:"FOH-02",name:"Quầy Bar (View Vườn)",floor:1,zone:"FOH",x:5.5,y:1.5,w:4.5,d:3.3,seats:0,target:15.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.5}]},
+      {id:"c1-foh03a2",code:"FOH-03A2",name:"Cánh ăn Vườn Đông",floor:1,zone:"FOH",x:10.0,y:1.5,w:3.0,d:4.5,seats:12,target:14.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.5}]},
+      {id:"c1-mep01",code:"MEP-01",name:"Điện MSB 75kVA · FACP · MDF (Khô · REI 150)",floor:1,zone:"MEP",x:13.0,y:1.5,w:3.0,d:2.5,seats:0,target:7.5,mepDry:true,doors:[{side:"S",pos:0.5,tag:"EI60"}]},
+      {id:"c1-mep03",code:"MEP-03",name:"Bơm PCCC & Nước SH (REI 150 · 6.0m²)",floor:1,zone:"MEP",x:13.0,y:4.0,w:3.0,d:2.0,seats:0,target:6.0,doors:[{side:"E",pos:0.5,tag:"PCCC"}]},
+      {id:"c1-san02",code:"SAN-02",name:"WC Tiếp cận (Ø1500 + Gen)",floor:1,zone:"SAN",x:0,y:4.8,w:2.5,d:2.7,seats:0,target:4.0,doors:[{side:"E",pos:0.5,tag:"NKT"}]},
+      {id:"c1-st1",code:"STAIR-1",name:"Thang chính / TN1 (22b)",floor:1,zone:"CORE",x:0,y:7.5,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"E",pos:0.35}]},
+      {id:"c1-foh03a",code:"FOH-03A",name:"Phòng ăn T1 (Ôm Sân Vườn)",floor:1,zone:"FOH",x:4.0,y:6.0,w:7.5,d:4.3,seats:44,target:52.0,doors:[{side:"W",pos:0.45},{side:"N",pos:0.2},{side:"N",pos:0.8}]},
+      {id:"c1-st2",code:"STAIR-2",name:"Thang TN2 + Riser PCCC",floor:1,zone:"CORE",x:11.5,y:11.0,w:2.5,d:3.5,seats:0,target:10.0,core:true,doors:[{side:"W",pos:0.15},{side:"S",pos:0.5}]},
+      {id:"c1-boh01",code:"BOH-01",name:"Tiếp nhận & Cân",floor:1,zone:"BOH",x:0,y:14.5,w:3.0,d:2.5,seats:0,target:7.0,doors:[{side:"N",pos:0.5},{side:"S",pos:0.5}]},
+      {id:"c1-boh03",code:"BOH-03",name:"Kho mát + Đông",floor:1,zone:"BOH",x:3.0,y:14.5,w:4.5,d:2.5,seats:0,target:10.0,doors:[{side:"S",pos:0.5}]},
+      {id:"c1-boh05",code:"BOH-05",name:"Sơ chế (Tách 2 khu)",floor:1,zone:"BOH",x:7.5,y:14.5,w:3.5,d:2.5,seats:0,target:10.0,doors:[{side:"S",pos:0.5},{side:"E",pos:0.5}]},
+      {id:"c1-boh02",code:"BOH-02",name:"Kho khô (EI 60)",floor:1,zone:"BOH",x:0,y:11.5,w:2.5,d:2.2,seats:0,target:6.0,doors:[{side:"N",pos:0.5,tag:"EI60"}]},
+      {id:"c1-boh04",code:"BOH-04",name:"Kho rượu vang",floor:1,zone:"BOH",x:2.5,y:11.5,w:2.0,d:2.2,seats:0,target:5.0,doors:[{side:"N",pos:0.5}]},
+      {id:"c1-boh07",code:"BOH-07",name:"Ra món OUT",floor:1,zone:"BOH",x:4.5,y:11.5,w:2.5,d:2.0,seats:0,target:7.0,doors:[{side:"S",pos:0.45,tag:"OUT"},{side:"E",pos:0.5}]},
+      {id:"c1-dumb",code:"DUMB",name:"Thang tời + SH-KIT",floor:1,zone:"CORE",x:7.0,y:11.5,w:1.5,d:1.5,seats:0,target:2.0,core:true,doors:[{side:"W",pos:0.5}]},
+      {id:"c1-boh08",code:"BOH-08",name:"Khu Rửa bát 82°C",floor:1,zone:"BOH",x:8.5,y:11.5,w:3.0,d:2.0,seats:0,target:9.0,doors:[{side:"S",pos:0.65,tag:"IN"},{side:"N",pos:0.5}]},
+      {id:"c1-boh06",code:"BOH-06",name:"Bếp Nóng & Lạnh (Mái 1T)",floor:1,zone:"BOH",x:11.0,y:14.5,w:5.0,d:2.5,seats:0,target:18.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.72}]},
+      {id:"c1-boh09",code:"BOH-09",name:"Kho rác làm mát",floor:1,zone:"BOH",x:14.0,y:11.5,w:2.0,d:3.0,seats:0,target:4.0,doors:[{side:"N",pos:0.5},{side:"E",pos:0.5}]},
+      // FLOOR 2 (202.5 m2 — Console 1.5m South + Bridge overlooking Courtyard + Synchronized MEP!)
+      {id:"c2-vip1",code:"FOH-04A",name:"VIP 1 (Console 1.5m)",floor:2,zone:"VIP",x:0,y:0,w:4.5,d:4.0,seats:8,target:16.75,doors:[{side:"N",pos:0.72}]},
+      {id:"c2-vip2",code:"FOH-04B",name:"VIP 2 (Gộp 16c)",floor:2,zone:"VIP",x:4.5,y:0,w:4.5,d:4.0,seats:8,target:16.75,doors:[{side:"N",pos:0.3}]},
+      {id:"c2-foh03b2",code:"FOH-03B2",name:"Cầu ăn View Vườn (16c)",floor:2,zone:"FOH",x:9.0,y:0,w:7.0,d:4.0,seats:16,target:28.0,doors:[{side:"W",pos:0.72}]},
+      {id:"c2-elt2",code:"EL-T2",name:"Tủ Điện & IDF T2 (Khô)",floor:2,zone:"MEP",x:13.0,y:4.0,w:2.0,d:1.25,seats:0,target:2.0,mepDry:true,doors:[{side:"W",pos:0.5,tag:"EL"}]},
+      {id:"c2-san01",code:"SAN-01",name:"WC Khách T2 (Xếp chồng)",floor:2,zone:"SAN",x:0,y:4.0,w:2.75,d:3.5,seats:0,target:10.0,doors:[{side:"E",pos:0.5}]},
+      {id:"c2-st1",code:"STAIR-1",name:"Thang chính / TN1 (22b)",floor:2,zone:"CORE",x:0,y:7.5,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"E",pos:0.35}]},
+      {id:"c2-foh03b",code:"FOH-03B",name:"Phòng ăn T2 (View Vườn)",floor:2,zone:"FOH",x:4.0,y:6.0,w:7.5,d:4.0,seats:12,target:28.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.25},{side:"N",pos:0.8}]},
+      {id:"c2-pan",code:"FOH-05B",name:"Pantry T2",floor:2,zone:"BOH",x:4.5,y:11.5,w:2.5,d:1.5,seats:0,target:5.0,doors:[{side:"S",pos:0.5,tag:"PV"},{side:"E",pos:0.5}]},
+      {id:"c2-dumb",code:"DUMB",name:"Thang tời + SH-KIT",floor:2,zone:"CORE",x:7.0,y:11.5,w:1.5,d:1.5,seats:0,target:2.0,core:true,doors:[{side:"W",pos:0.5}]},
+      {id:"c2-adm01",code:"ADM-01",name:"VP Quản lý & Bếp trưởng",floor:2,zone:"ADM",x:0,y:11.5,w:3.5,d:3.0,seats:0,target:10.0,doors:[{side:"E",pos:0.4}]},
+      {id:"c2-adm02",code:"ADM-02",name:"Locker & Nghỉ ca NV",floor:2,zone:"ADM",x:3.5,y:13.0,w:4.5,d:1.5,seats:0,target:10.0,doors:[{side:"S",pos:0.8}]},
+      {id:"c2-san03",code:"SAN-03",name:"WC & Tắm NV",floor:2,zone:"SAN",x:8.5,y:11.5,w:3.0,d:1.25,seats:0,target:4.0,doors:[{side:"S",pos:0.5}]},
+      {id:"c2-mep02",code:"MEP-02",name:"Phòng DOAS / ERV (H=3.35m)",floor:2,zone:"MEP",x:8.5,y:12.75,w:3.0,d:1.75,seats:0,target:5.25,doors:[{side:"W",pos:0.5}]},
+      {id:"c2-st2",code:"STAIR-2",name:"Thang TN2 + Riser PCCC",floor:2,zone:"CORE",x:11.5,y:11.0,w:2.5,d:3.5,seats:0,target:10.0,core:true,doors:[{side:"W",pos:0.15}]}
+    ]
+  },
+
+  "3": {
+    key: "3",
+    badge: "PA-3: Lô phố vuông (Đối chiếu)",
+    desc: "PA-3 ĐỐI CHIẾU LÔ PHỐ (11.5×20.0m = 460 m² · H=3.80m) — Khối chữ nhật đồng chu vi 2 tầng để so sánh trực tiếp hiệu suất giao thông (~24% GT vs 13.7% ở PA-1) và ống khói bếp buộc xuyên tầng 2.",
+    bbox: {w: 11.5, d: 20.0},
+    storyHeightM: 3.8,
+    clearHeightM: 2.95,
+    slabMm: 140,
+    beamDropMm: 310,
+    mainDuctDepthMm: 200,
+    cantileverM: 0.0,
+    backspanM: 5.5,
+    structGrid: {xs:[0, 4.0, 7.75, 11.5], ys:[0, 5.0, 10.0, 15.0, 20.0], xLbl:["A","B","C","D"], yLbl:["1","2","3","4","5"], colSizeM: 0.4},
+    poly1: [[0,0],[11.5,0],[11.5,20.0],[0,20.0]],
+    poly2: [[0,0],[11.5,0],[11.5,20.0],[0,20.0]],
+    outdoor: {1: [], 2: []},
+    mepOutdoorTags: {1: [], 2: []},
+    mepShafts: [
+      {id:"r-sh-plb",  code:"SH-PLB",  name:"Gen WC xếp chồng",         type:"plumbing",        floors:[1,2], x:0.10, y:8.60,  w:0.60, d:0.85, fireHr:2.0},
+      {id:"r-sh-kit",  code:"SH-KIT",  name:"Gen Nước Bếp/Pantry",      type:"plumbing",        floors:[1,2], x:6.80, y:11.60, w:0.60, d:0.85, fireHr:2.0},
+      {id:"r-sh-hvac", code:"SH-HVAC", name:"Trục DOAS & Thải chung",   type:"hvac",            floors:[1,2], x:8.20, y:11.60, w:1.00, d:0.80, fireHr:2.0},
+      {id:"r-sh-elc",  code:"SH-ELC",  name:"Trục Điện khô",            type:"electrical",      floors:[1,2], x:9.10, y:1.10,  w:0.60, d:0.75, fireHr:2.0},
+      {id:"r-sh-fp",   code:"SH-FP",   name:"Trục PCCC trong STAIR-2",  type:"fire",            floors:[1,2], x:9.60, y:16.20, w:0.55, d:0.65, fireHr:2.0},
+      {id:"r-sh-exh",  code:"SH-EXH",  name:"Hút mỡ Type I (Xuyên T2!)",type:"kitchen_exhaust", floors:[1,2], x:8.50, y:18.20, w:0.90, d:0.70, fireHr:2.0}
+    ],
+    mepTrunks: {1: [], 2: []},
+    corridors: {
+      1: [
+        {x:2.5, y:3.0, w:1.5, d:8.0, label:"HL KHÁCH 1.5m"},
+        {x:2.5, y:9.5, w:9.0, d:1.5, label:"HL PHỤC VỤ & TN 1.5m"},
+        {x:0.0, y:16.0, w:6.0, d:1.5, label:"HL NHẬP HÀNG 1.5m"}
+      ],
+      2: [
+        {x:2.5, y:3.5, w:1.5, d:13.5, label:"HL CHÍNH T2 1.5m"},
+        {x:2.5, y:15.5, w:7.0, d:1.5, label:"HL NV & THOÁT NẠN 1.5m"}
+      ]
+    },
+    blocks: [
+      {id:"f1-foh01",code:"FOH-01",name:"Sảnh đón & Lễ tân",floor:1,zone:"FOH",x:0,y:0,w:4.5,d:3.0,seats:0,target:18.0,doors:[{side:"S",pos:0.45,tag:"VÀO"},{side:"N",pos:0.72},{side:"E",pos:0.5}]},
+      {id:"f1-foh02",code:"FOH-02",name:"Quầy Bar & Chờ",floor:1,zone:"FOH",x:4.5,y:0,w:4.5,d:3.0,seats:0,target:16.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.45}]},
+      {id:"f1-mep01",code:"MEP-01",name:"KT & Trực PCCC (REI 150)",floor:1,zone:"MEP",x:9.0,y:0,w:2.5,d:2.5,seats:0,target:6.0,mepDry:true,doors:[{side:"S",pos:0.5,tag:"EI60"}]},
+      {id:"f1-st1",code:"STAIR-1",name:"Thang chính / TN1",floor:1,zone:"CORE",x:0,y:4.0,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"E",pos:0.5}]},
+      {id:"f1-san02",code:"SAN-02",name:"WC Tiếp cận + Đệm",floor:1,zone:"SAN",x:0,y:8.5,w:2.5,d:2.0,seats:0,target:4.0,doors:[{side:"E",pos:0.5,tag:"NKT"}]},
+      {id:"f1-foh03a",code:"FOH-03A",name:"Phòng ăn T1 (+3 xe lăn)",floor:1,zone:"FOH",x:4.0,y:3.0,w:7.5,d:6.5,seats:44,target:68.0,doors:[{side:"W",pos:0.35},{side:"N",pos:0.18},{side:"N",pos:0.75}]},
+      {id:"f1-boh04",code:"BOH-04",name:"Kho rượu vang",floor:1,zone:"BOH",x:0,y:11.0,w:2.5,d:2.0,seats:0,target:6.0,doors:[{side:"N",pos:0.5}]},
+      {id:"f1-boh02",code:"BOH-02",name:"Kho khô (EI 60)",floor:1,zone:"BOH",x:0,y:13.0,w:2.5,d:3.0,seats:0,target:10.0,doors:[{side:"N",pos:0.5,tag:"EI60"}]},
+      {id:"f1-boh01",code:"BOH-01",name:"Tiếp nhận & Cân",floor:1,zone:"BOH",x:0,y:17.5,w:2.5,d:2.5,seats:0,target:7.0,doors:[{side:"N",pos:0.5},{side:"S",pos:0.5}]},
+      {id:"f1-boh03",code:"BOH-03",name:"Kho mát + Đông",floor:1,zone:"BOH",x:2.5,y:17.5,w:3.5,d:2.5,seats:0,target:10.0,doors:[{side:"S",pos:0.5}]},
+      {id:"f1-boh05",code:"BOH-05",name:"Sơ chế (Tách 2 khu)",floor:1,zone:"BOH",x:2.5,y:13.5,w:3.5,d:2.5,seats:0,target:14.0,doors:[{side:"N",pos:0.5},{side:"E",pos:0.6}]},
+      {id:"f1-boh07",code:"BOH-07",name:"Ra món & Đệm IN/OUT",floor:1,zone:"BOH",x:3.0,y:11.0,w:3.0,d:2.0,seats:0,target:8.0,doors:[{side:"S",pos:0.3,tag:"OUT"},{side:"S",pos:0.78,tag:"IN"},{side:"E",pos:0.5}]},
+      {id:"f1-dumb",code:"DUMB",name:"Thang tời + Gen",floor:1,zone:"CORE",x:6.0,y:11.0,w:1.5,d:1.5,seats:0,target:2.0,core:true,doors:[{side:"W",pos:0.5},{side:"E",pos:0.5}]},
+      {id:"f1-boh06",code:"BOH-06",name:"Bếp Nóng & Bếp Lạnh",floor:1,zone:"BOH",x:6.0,y:14.5,w:3.5,d:5.5,seats:0,target:24.0,doors:[{side:"W",pos:0.42},{side:"S",pos:0.25},{side:"N",pos:0.65}]},
+      {id:"f1-boh08",code:"BOH-08",name:"Khu Rửa bát 82°C",floor:1,zone:"BOH",x:7.5,y:11.0,w:4.0,d:2.0,seats:0,target:9.0,doors:[{side:"W",pos:0.5},{side:"N",pos:0.72}]},
+      {id:"f1-boh09",code:"BOH-09",name:"Kho rác làm mát",floor:1,zone:"BOH",x:9.5,y:13.5,w:2.0,d:2.0,seats:0,target:4.0,doors:[{side:"S",pos:0.5},{side:"E",pos:0.5}]},
+      {id:"f1-st2",code:"STAIR-2",name:"Thang thoát nạn 2",floor:1,zone:"CORE",x:9.5,y:15.5,w:2.0,d:4.5,seats:0,target:9.0,core:true,doors:[{side:"W",pos:0.18},{side:"N",pos:0.5}]},
+      // F2
+      {id:"f2-vip1",code:"FOH-04A",name:"Phòng VIP 1 (STC≥45)",floor:2,zone:"VIP",x:0,y:0,w:4.5,d:3.5,seats:8,target:16.75,doors:[{side:"N",pos:0.72}]},
+      {id:"f2-vip2",code:"FOH-04B",name:"Phòng VIP 2 (Ghép 16)",floor:2,zone:"VIP",x:4.5,y:0,w:4.5,d:3.5,seats:8,target:16.75,doors:[{side:"N",pos:0.25}]},
+      {id:"f2-ws",code:"FOH-05A",name:"Đệm VIP & Trạm PV",floor:2,zone:"VIP",x:9.0,y:0,w:2.5,d:3.5,seats:0,target:2.0,doors:[{side:"N",pos:0.5}]},
+      {id:"f2-st1",code:"STAIR-1",name:"Thang chính / TN1",floor:2,zone:"CORE",x:0,y:4.0,w:2.5,d:4.0,seats:0,target:10.0,core:true,doors:[{side:"E",pos:0.5}]},
+      {id:"f2-san01",code:"SAN-01",name:"WC Khách T2 (Nam/Nữ)",floor:2,zone:"SAN",x:0,y:8.5,w:2.5,d:4.0,seats:0,target:12.0,doors:[{side:"E",pos:0.5}]},
+      {id:"f2-adm01",code:"ADM-01",name:"VP Quản lý & Bếp trưởng",floor:2,zone:"ADM",x:0,y:13.0,w:2.5,d:3.5,seats:0,target:10.0,doors:[{side:"E",pos:0.6}]},
+      {id:"f2-foh03b",code:"FOH-03B",name:"Phòng ăn chính T2",floor:2,zone:"FOH",x:4.0,y:4.0,w:7.5,d:6.5,seats:40,target:66.5,doors:[{side:"W",pos:0.35},{side:"W",pos:0.8},{side:"S",pos:0.25}]},
+      {id:"f2-pan",code:"FOH-05B",name:"Pantry / Soạn đồ T2",floor:2,zone:"BOH",x:4.0,y:11.0,w:2.0,d:3.0,seats:0,target:8.0,doors:[{side:"W",pos:0.5,tag:"PV"},{side:"E",pos:0.25}]},
+      {id:"f2-dumb",code:"DUMB",name:"Thang tời + Gen",floor:2,zone:"CORE",x:6.0,y:11.0,w:1.5,d:1.5,seats:0,target:2.0,core:true,doors:[{side:"W",pos:0.5}]},
+      {id:"f2-mep02",code:"MEP-02",name:"Phòng máy HVAC / DOAS",floor:2,zone:"MEP",x:8.0,y:11.0,w:3.5,d:3.0,seats:0,target:6.0,doors:[{side:"N",pos:0.5}]},
+      {id:"f2-adm02",code:"ADM-02",name:"Locker & Nghỉ ca NV",floor:2,zone:"ADM",x:0,y:17.0,w:5.0,d:3.0,seats:0,target:13.0,doors:[{side:"S",pos:0.65}]},
+      {id:"f2-san03",code:"SAN-03",name:"WC & Tắm NV",floor:2,zone:"SAN",x:5.0,y:17.0,w:2.5,d:3.0,seats:0,target:5.0,doors:[{side:"S",pos:0.5}]},
+      {id:"f2-st2",code:"STAIR-2",name:"Thang thoát nạn 2",floor:2,zone:"CORE",x:9.5,y:15.5,w:2.0,d:4.5,seats:0,target:9.0,core:true,doors:[{side:"W",pos:0.22}]}
+    ]
+  }
+};
+
+let activePreset = "1";
+let state = JSON.parse(JSON.stringify(PRESETS["1"]));
+let historyStack = [];
+let selectedId = state.blocks.find(b => b.code === "FOH-03A").id;
+
+const ns = "http://www.w3.org/2000/svg";
+const snap = v => Math.round(v * 4) / 4;
+
+function pushHistory() {
+  historyStack.push(JSON.stringify(state));
+  if (historyStack.length > 40) historyStack.shift();
+}
+
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(ns, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function polyArea(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    s += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(s) * 0.5;
+}
+
+function polyMaxDiag(pts) {
+  let mx = 0;
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++)
+      mx = Math.max(mx, Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]));
+  return mx;
+}
+
+function pointInPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (Math.abs((xj - xi) * (y - yi) - (yj - yi) * (x - xi)) < 1e-6 &&
+        x >= Math.min(xi, xj) - 1e-6 && x <= Math.max(xi, xj) + 1e-6 &&
+        y >= Math.min(yi, yj) - 1e-6 && y <= Math.max(yi, yj) + 1e-6) return true;
+    if ((yi > y) !== (yj > y)) {
+      const xint = xi + (y - yi) * (xj - xi) / (yj - yi);
+      if (x <= xint + 1e-6) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function rectInPoly(b, poly) {
+  const xs = [b.x + 0.03, b.x + b.w / 2, b.x + b.w - 0.03];
+  const ys = [b.y + 0.03, b.y + b.d / 2, b.y + b.d - 0.03];
+  for (const x of xs) for (const y of ys) if (!pointInPoly(x, y, poly)) return false;
+  return true;
+}
+
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.w - 1e-6 && a.x + a.w > b.x + 1e-6 && a.y < b.y + b.d - 1e-6 && a.y + a.d > b.y + 1e-6;
+}
+
+function segsIntersect(p1, p2, p3, p4) {
+  const ccw = (a, b, c) => (c.y - a.y) * (b.x - a.x) - (b.y - a.y) * (c.x - a.x);
+  const d1 = ccw(p3, p4, p1), d2 = ccw(p3, p4, p2);
+  const d3 = ccw(p1, p2, p3), d4 = ccw(p1, p2, p4);
+  return ((d1 > 0.05 && d2 < -0.05) || (d1 < -0.05 && d2 > 0.05)) &&
+         ((d3 > 0.05 && d4 < -0.05) || (d3 < -0.05 && d4 > 0.05));
+}
+
+function getIntersectionPt(p1, p2, p3, p4) {
+  const den = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+  if (Math.abs(den) < 1e-6) return null;
+  const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / den;
+  return {x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y)};
+}
+
+function doorPt(b, side, pos = 0.5, outset = 0) {
+  if (!b) return null;
+  if (side === "N") return {x: b.x + b.w * pos, y: b.y + b.d + outset};
+  if (side === "S") return {x: b.x + b.w * pos, y: b.y - outset};
+  if (side === "E") return {x: b.x + b.w + outset, y: b.y + b.d * pos};
+  if (side === "W") return {x: b.x - outset, y: b.y + b.d * pos};
+  return {x: b.x + b.w / 2, y: b.y + b.d / 2};
+}
+
+function computeFlowGraph(floor) {
+  const dim = state.bbox;
+  const fb = state.blocks.filter(b => b.floor === floor);
+  const by = code => fb.find(b => b.code === code);
+  const paths = [];
+  const portals = [];
+  const addPath = (group, pts, color, opts = {}) => {
+    const clean = pts.filter(Boolean);
+    if (clean.length < 2) return;
+    paths.push({group, pts: clean, color, arrowEnd: true, ...opts});
+  };
+
+  if (floor === 1) {
+    const foh1 = by("FOH-01"), foh2 = by("FOH-02"), foh3 = by("FOH-03A"), foh3e = by("FOH-03A2");
+    const san2 = by("SAN-02"), st1 = by("STAIR-1"), st2 = by("STAIR-2"), dumb = by("DUMB");
+    const b1 = by("BOH-01"), b2 = by("BOH-02"), b3 = by("BOH-03");
+    const b5 = by("BOH-05"), b6 = by("BOH-06"), b7 = by("BOH-07"), b8 = by("BOH-08"), b9 = by("BOH-09");
+
+    const hubX = (st1 && foh3) ? (st1.x + st1.w + foh3.x) / 2 : 3.25;
+    const xferY = (foh3 && b7) ? (foh3.y + foh3.d + b7.y) / 2 : 10.9;
+    const bohLogY = (b1 && b2) ? (b2.y + b2.d + b1.y) / 2 : 14.1;
+    const refY = (b8 && b9) ? (b8.y + b8.d / 2) : 12.5;
+
+    const ptGuestIn = doorPt(foh1, "S", 0.5, 0.05) || {x:2.75, y:1.5};
+    const ptRecIn   = doorPt(b1, "N", 0.5, 0.05) || {x:1.5, y:dim.d};
+    const ptRefOut  = doorPt(b9, "E", 0.5, 0.05) || {x:16.0, y:12.5};
+    const ptKitchEx = doorPt(b6, "N", 0.72, 0.05) || {x:14.6, y:dim.d};
+    const ptStaffIn = st2 ? (state.key === "1" ? doorPt(st2, "E", 0.8, 0.05) : (state.key === "2" ? doorPt(st2, "S", 0.5, 0.05) : doorPt(st2, "N", 0.5, 0.05))) : {x:16, y:10.7};
+
+    portals.push({group:"guest",     pt: ptGuestIn, label:"VÀO KHÁCH / TN1", color:"#38bdf8", side:"S"});
+    portals.push({group:"logistics", pt: ptRecIn,   label:"NHẬP HÀNG",       color:"#10b981", side:"N"});
+    portals.push({group:"logistics", pt: ptRefOut,  label:"XUẤT RÁC",        color:"#fb7185", side:"E"});
+    portals.push({group:"staff",     pt: ptStaffIn, label:"LỐI NV / TN2",    color:"#e879f9", side: state.key === "1" ? "E" : (state.key === "2" ? "S" : "N")});
+    portals.push({group:"egress",    pt: ptKitchEx, label:"TN BẾP",          color:"#facc15", side:"N"});
+
+    // 1. KHÁCH (dọc Hub X -> rẽ vào cửa STAIR-1, SAN-02, FOH-03A, FOH-02)
+    if (foh1) addPath("guest", [{x:ptGuestIn.x, y:ptGuestIn.y - 0.85}, ptGuestIn], "#38bdf8");
+    if (foh1 && foh2) addPath("guest", [doorPt(foh1,"E",0.5,-0.25), doorPt(foh2,"W",0.5,-0.12)], "#38bdf8");
+    if (foh1 && st1) {
+      const gx = hubX - 0.20;
+      const pEntry = {x: gx, y: foh1.y + foh1.d};
+      const topY = Math.max(san2 ? doorPt(san2, "E", 0.5).y : 6.0, doorPt(st1, "E", 0.35).y);
+      addPath("guest", [pEntry, {x:gx, y:topY}], "#38bdf8", {arrowEnd:false});
+      addPath("guest", [{x:gx, y:doorPt(st1,"E",0.35).y}, doorPt(st1,"E",0.35,-0.12)], "#38bdf8");
+      if (san2) addPath("guest", [{x:gx, y:doorPt(san2,"E",0.5).y}, doorPt(san2,"E",0.5,-0.12)], "#38bdf8", {dashed:true});
+      if (foh3) addPath("guest", [{x:gx, y:doorPt(foh3,"W",0.45).y}, doorPt(foh3,"W",0.45,-0.12)], "#38bdf8");
+      if (foh2 && foh3) addPath("guest", [doorPt(foh2,"N",0.5,-0.12), {x:doorPt(foh2,"N",0.5).x, y:foh3.y + 0.12}], "#38bdf8");
+      if (foh3 && foh3e) addPath("guest", [doorPt(foh3e,"N",0.5,-0.15), {x:doorPt(foh3e,"N",0.5).x, y:foh3.y + 0.12}], "#38bdf8");
+    }
+
+    // 2. PHỤC VỤ OUT (Xanh lá - Tây) & IN Thu hồi (Đỏ - Đông) — 100% 1 chiều, 0 giao cắt!
+    const yOut = xferY - 0.20;
+    const yIn  = xferY + 0.20;
+    if (b6 && b7) {
+      const pK = doorPt(b6, "W", 0.25, 0.05), pS = doorPt(b7, "N", 0.5, -0.10);
+      addPath("service", [pK, {x:pS.x, y:bohLogY - 0.15}, pS], "#22c55e", {role:"clean"});
+    }
+    if (b7 && foh3) {
+      const pOut = doorPt(b7, "S", 0.45, 0.05), pDinOut = doorPt(foh3, "N", 0.18, -0.12);
+      addPath("service", [pOut, {x:pOut.x, y:yOut}, {x:pDinOut.x, y:yOut}, pDinOut], "#22c55e", {role:"clean"});
+      if (dumb) {
+        const pB7E = doorPt(b7, "E", 0.5, -0.05), pDW = doorPt(dumb, "W", 0.5, -0.10);
+        addPath("service", [pB7E, pDW], "#22c55e", {role:"clean"});
+      }
+      if (b8 && state.key !== "3") {
+        const pDinIn = doorPt(foh3, "N", 0.84, 0.05), pB8In = doorPt(b8, "S", 0.7, -0.10);
+        addPath("service", [pDinIn, {x:pDinIn.x, y:yIn}, {x:pB8In.x, y:yIn}, pB8In], "#f87171", {role:"soil", dashed:true});
+      } else {
+        const pDinIn = doorPt(foh3, "N", 0.75, 0.05), pIn = doorPt(b7, "S", 0.78, -0.10);
+        addPath("service", [pDinIn, {x:pDinIn.x, y:yIn}, {x:pIn.x, y:yIn}, pIn], "#f87171", {role:"soil", dashed:true});
+      }
+    }
+    if (state.key === "3" && b7 && b8) {
+      const pW = doorPt(b8, "W", 0.5, -0.12);
+      const pFrom = dumb ? doorPt(dumb, "E", 0.5, 0.05) : doorPt(b7, "E", 0.5, 0.05);
+      addPath("service", [pFrom, {x:(pFrom.x+pW.x)/2, y:pFrom.y}, {x:(pFrom.x+pW.x)/2, y:pW.y}, pW], "#f87171", {role:"soil", dashed:true});
+    }
+
+    // 3. HẬU CẦN SẠCH (Hành lang Y=bohLogY) & RÁC TÁCH BIỆT
+    if (b1) {
+      addPath("logistics", [{x:ptRecIn.x, y:ptRecIn.y + 0.7}, ptRecIn], "#10b981", {role:"clean"});
+      const pRecS = doorPt(b1, "S", 0.5, 0.05), endX = b6 ? b6.x - 0.15 : 10.8;
+      addPath("logistics", [pRecS, {x:pRecS.x, y:bohLogY}, {x:endX, y:bohLogY}], "#10b981", {role:"clean", arrowEnd:false});
+      if (b2) addPath("logistics", [{x:doorPt(b2,"N",0.5).x, y:bohLogY}, doorPt(b2,"N",0.5,-0.12)], "#10b981", {role:"clean"});
+      if (b3) addPath("logistics", [{x:doorPt(b3,"S",0.5).x, y:bohLogY}, doorPt(b3,"S",0.5,-0.12)], "#10b981", {role:"clean"});
+      if (b5) addPath("logistics", [{x:doorPt(b5,"S",0.5).x, y:bohLogY}, doorPt(b5,"S",0.5,-0.12)], "#10b981", {role:"clean"});
+      if (b6) addPath("logistics", [{x:endX, y:bohLogY}, doorPt(b6,"W",0.65,-0.12)], "#10b981", {role:"clean"});
+    }
+    if (b8 && b9) {
+      if (state.key === "1") {
+        addPath("logistics", [doorPt(b8,"E",0.5,-0.10), doorPt(b9,"W",0.5,-0.10)], "#fb7185", {role:"soil", dashed:true});
+      } else {
+        const pW8 = doorPt(b8, "N", 0.78, 0.05), pR9 = doorPt(b9, "W", 0.5, -0.10);
+        addPath("logistics", [pW8, {x:pW8.x, y:refY}, pR9], "#fb7185", {role:"soil", dashed:true});
+      }
+      addPath("logistics", [doorPt(b9,"E",0.5,-0.1), {x:ptRefOut.x + 0.75, y:ptRefOut.y}], "#fb7185", {role:"soil", dashed:true});
+    }
+
+    // 4. NHÂN VIÊN (Lối riêng vào STAIR-2 -> lên Locker T2)
+    if (st2) {
+      const extSt = state.key === "1" ? {x:ptStaffIn.x + 0.75, y:ptStaffIn.y}
+                  : (state.key === "2" ? {x:ptStaffIn.x, y:ptStaffIn.y - 0.75} : {x:ptStaffIn.x, y:ptStaffIn.y + 0.75});
+      addPath("staff", [extSt, ptStaffIn], "#e879f9");
+    }
+
+    // 5. THOÁT NẠN PCCC
+    if (foh3 && foh1) {
+      const exX = hubX + 0.24;
+      const pDinW = doorPt(foh3, "W", 0.45, 0.05);
+      addPath("egress", [pDinW, {x:exX, y:pDinW.y}, {x:exX, y:foh1.y + foh1.d + 0.1}, {x:ptGuestIn.x + 0.28, y:foh1.y - 0.15}], "#facc15", {dashed:true});
+    }
+    if (foh3 && st2) {
+      const pDinN = doorPt(foh3, "N", 0.80, 0.05);
+      const yEg = xferY - 0.42;
+      if (state.key === "3") {
+        const pEastEx = {x:dim.w, y:yEg};
+        portals.push({group:"egress", pt:pEastEx, label:"THOÁT NẠN 2", color:"#facc15", side:"E"});
+        addPath("egress", [pDinN, {x:pDinN.x, y:yEg}, {x:dim.w + 0.55, y:yEg}], "#facc15", {dashed:true});
+      } else {
+        const pS2 = doorPt(st2, "W", state.key === "1" ? 0.8 : 0.15, -0.12);
+        addPath("egress", [pDinN, {x:pDinN.x, y:yEg}, {x:pS2.x - 0.35, y:yEg}, pS2], "#facc15", {dashed:true});
+      }
+    }
+    if (b6) addPath("egress", [doorPt(b6,"N",0.72,-0.25), {x:ptKitchEx.x, y:ptKitchEx.y + 0.75}], "#facc15", {dashed:true});
+
+  } else {
+    // ================= FLOOR 2 CORRIDOR-ROUTED FLOWS =================
+    const foh3b = by("FOH-03B"), foh3b2 = by("FOH-03B2"), vip1 = by("FOH-04A"), vip2 = by("FOH-04B");
+    const pan = by("FOH-05B"), san1 = by("SAN-01"), st1 = by("STAIR-1"), st2 = by("STAIR-2"), dumb = by("DUMB");
+    const adm1 = by("ADM-01"), adm2 = by("ADM-02"), san3 = by("SAN-03");
+
+    const hubX = (st1 && foh3b) ? (st1.x + st1.w + foh3b.x) / 2 : 3.25;
+    const midY = (foh3b && pan) ? (foh3b.y + foh3b.d + pan.y) / 2 : 10.9;
+
+    if (state.key !== "3") {
+      const gx = hubX - 0.22;
+      if (st1) {
+        const pSt1 = doorPt(st1, "E", 0.35, 0.05);
+        const yBot = vip1 ? vip1.y + vip1.d + 0.45 : 4.45;
+        const yTop = san1 ? doorPt(san1, "E", 0.5).y : midY;
+        addPath("guest", [pSt1, {x:gx, y:pSt1.y}, {x:gx, y:yBot}], "#38bdf8", {arrowEnd:false});
+        addPath("guest", [{x:gx, y:pSt1.y}, {x:gx, y:yTop}], "#38bdf8", {arrowEnd:false});
+        if (foh3b) addPath("guest", [{x:gx, y:doorPt(foh3b,"W",0.45).y}, doorPt(foh3b,"W",0.45,-0.12)], "#38bdf8");
+        if (vip1)  addPath("guest", [{x:gx, y:yBot}, {x:doorPt(vip1,"N",0.72).x, y:yBot}, doorPt(vip1,"N",0.72,-0.12)], "#38bdf8");
+        if (vip2)  addPath("guest", [{x:gx, y:yBot}, {x:doorPt(vip2,"N",0.3).x, y:yBot}, doorPt(vip2,"N",0.3,-0.12)], "#38bdf8");
+        if (foh3b2) addPath("guest", [{x:doorPt(vip2,"N",0.3).x, y:yBot}, {x:foh3b2.x + 1.5, y:yBot}, {x:foh3b2.x + 1.5, y:foh3b2.y + foh3b2.d - 0.12}], "#38bdf8");
+        if (san1)  addPath("guest", [{x:gx, y:doorPt(san1,"E",0.5).y}, doorPt(san1,"E",0.5,-0.12)], "#38bdf8", {dashed:true});
+      }
+      if (dumb && pan) addPath("service", [doorPt(dumb,"W",0.5,0.05), doorPt(pan,"E",0.5,-0.12)], "#22c55e");
+      if (pan && foh3b) {
+        const pPS = doorPt(pan, "S", 0.5, 0.05), pDinN = doorPt(foh3b, "N", 0.20, -0.12);
+        addPath("service", [pPS, {x:pPS.x, y:midY + 0.12}, {x:pDinN.x, y:midY + 0.12}, pDinN], "#22c55e");
+        const pDinRet = doorPt(foh3b, "N", 0.45, 0.05);
+        addPath("service", [pDinRet, {x:pDinRet.x, y:midY - 0.15}, {x:pPS.x + 0.35, y:midY - 0.15}, {x:pPS.x + 0.35, y:pan.y + 0.10}], "#f87171", {dashed:true});
+      }
+      if (st2) {
+        const pS2 = doorPt(st2, "W", state.key === "1" ? 0.8 : 0.15, 0.05);
+        const yStf = midY + 0.30;
+        addPath("staff", [pS2, {x:pS2.x - 0.3, y:yStf}, {x:hubX + 0.22, y:yStf}], "#e879f9", {arrowEnd:false});
+        if (san3) addPath("staff", [{x:doorPt(san3,"S",0.5).x, y:yStf}, doorPt(san3,"S",0.5,-0.12)], "#e879f9");
+        if (adm2) addPath("staff", [{x:doorPt(adm2,"S",0.5).x, y:yStf}, doorPt(adm2,"S",0.5,-0.12)], "#e879f9");
+        if (adm1) addPath("staff", [{x:hubX + 0.22, y:yStf}, {x:hubX + 0.22, y:doorPt(adm1,"E",0.3).y}, doorPt(adm1,"E",0.3,-0.12)], "#e879f9");
+      }
+      if (foh3b && st1) {
+        addPath("egress", [doorPt(foh3b,"W",0.65,0.05), {x:hubX + 0.22, y:doorPt(foh3b,"W",0.65).y}, {x:hubX + 0.22, y:doorPt(st1,"E",0.35).y}, doorPt(st1,"E",0.35,-0.12)], "#facc15", {dashed:true});
+      }
+      if (foh3b && st2) {
+        const pS2 = doorPt(st2, "W", state.key === "1" ? 0.72 : 0.22, -0.12);
+        const pDinE = doorPt(foh3b, "N", 0.84, 0.05);
+        addPath("egress", [pDinE, {x:pDinE.x, y:midY - 0.32}, {x:pS2.x - 0.3, y:midY - 0.32}, pS2], "#facc15", {dashed:true});
+      }
+    } else {
+      const staffCorrY = (adm2 && st2) ? (adm2.y - 0.75) : 16.0;
+      const gx = hubX - 0.22, sx = hubX + 0.22;
+      if (st1) {
+        const pSt1 = doorPt(st1, "E", 0.5, 0.05);
+        const yMin = vip1 ? vip1.y + vip1.d + 0.30 : 3.8;
+        const yMax = san1 ? doorPt(san1, "E", 0.5).y : 10.5;
+        addPath("guest", [pSt1, {x:gx, y:pSt1.y}, {x:gx, y:yMin}], "#38bdf8", {arrowEnd:false});
+        addPath("guest", [{x:gx, y:pSt1.y}, {x:gx, y:yMax}], "#38bdf8", {arrowEnd:false});
+        if (foh3b) addPath("guest", [{x:gx, y:doorPt(foh3b,"W",0.35).y}, doorPt(foh3b,"W",0.35,-0.12)], "#38bdf8");
+        if (vip1)  addPath("guest", [{x:gx, y:yMin}, {x:doorPt(vip1,"N",0.72).x, y:yMin}, doorPt(vip1,"N",0.72,-0.12)], "#38bdf8");
+        if (vip2)  addPath("guest", [{x:gx, y:yMin}, {x:doorPt(vip2,"N",0.25).x, y:yMin}, doorPt(vip2,"N",0.25,-0.12)], "#38bdf8");
+        if (san1)  addPath("guest", [{x:gx, y:doorPt(san1,"E",0.5).y}, doorPt(san1,"E",0.5,-0.12)], "#38bdf8", {dashed:true});
+      }
+      if (dumb && pan) addPath("service", [doorPt(dumb,"W",0.5,0.05), doorPt(pan,"E",0.25,-0.12)], "#22c55e");
+      if (pan && foh3b) {
+        const pPanW = doorPt(pan,"W",0.5,0.05), pDinW = doorPt(foh3b,"W",0.80,-0.12);
+        addPath("service", [pPanW, {x:sx, y:pPanW.y}, {x:sx, y:pDinW.y}, pDinW], "#22c55e");
+        addPath("service", [doorPt(foh3b,"W",0.68,0.05), {x:sx+0.22, y:doorPt(foh3b,"W",0.68).y}, {x:sx+0.22, y:pPanW.y+0.28}, {x:pPanW.x-0.12, y:pPanW.y+0.28}], "#f87171", {dashed:true});
+      }
+      if (st2) {
+        const pSt2W = doorPt(st2, "W", 0.22, 0.05);
+        addPath("staff", [pSt2W, {x:pSt2W.x - 0.4, y:staffCorrY + 0.15}, {x:hubX, y:staffCorrY + 0.15}], "#e879f9", {arrowEnd:false});
+        if (adm2) addPath("staff", [{x:doorPt(adm2,"S",0.65).x, y:staffCorrY + 0.15}, doorPt(adm2,"S",0.65,-0.12)], "#e879f9");
+        if (san3) addPath("staff", [{x:doorPt(san3,"S",0.5).x, y:staffCorrY + 0.15}, doorPt(san3,"S",0.5,-0.12)], "#e879f9");
+        if (adm1) addPath("staff", [{x:hubX, y:staffCorrY + 0.15}, {x:hubX, y:doorPt(adm1,"E",0.6).y}, doorPt(adm1,"E",0.6,-0.12)], "#e879f9");
+      }
+      if (foh3b && st1) addPath("egress", [doorPt(foh3b,"W",0.48,0.05), {x:hubX, y:doorPt(foh3b,"W",0.48).y}, {x:hubX, y:doorPt(st1,"E",0.35).y}, doorPt(st1,"E",0.35,-0.12)], "#facc15", {dashed:true});
+      if (foh3b && st2) {
+        const pS2 = doorPt(st2, "W", 0.15, -0.12);
+        addPath("egress", [doorPt(foh3b,"W",0.85,0.05), {x:sx, y:doorPt(foh3b,"W",0.85).y}, {x:sx, y:staffCorrY - 0.22}, {x:pS2.x - 0.35, y:staffCorrY - 0.22}, pS2], "#facc15", {dashed:true});
+      }
+    }
+  }
+  return {paths, portals};
+}
+
+function roundedPolylineD(pts, fyFn, radius = 0.28) {
+  if (pts.length < 2) return "";
+  const sp = pts.map(p => ({x: p.x, y: fyFn(p.y)}));
+  const clean = [sp[0]];
+  for (let i = 1; i < sp.length; i++) {
+    if (Math.hypot(sp[i].x - clean[clean.length - 1].x, sp[i].y - clean[clean.length - 1].y) > 0.03) clean.push(sp[i]);
+  }
+  if (clean.length < 2) return "";
+  let d = `M ${clean[0].x.toFixed(2)} ${clean[0].y.toFixed(2)}`;
+  for (let i = 1; i < clean.length - 1; i++) {
+    const p0 = clean[i - 1], p1 = clean[i], p2 = clean[i + 1];
+    const v1x = p0.x - p1.x, v1y = p0.y - p1.y, l1 = Math.hypot(v1x, v1y);
+    const v2x = p2.x - p1.x, v2y = p2.y - p1.y, l2 = Math.hypot(v2x, v2y);
+    const r = Math.min(radius, l1 * 0.42, l2 * 0.42);
+    const aX = p1.x + (v1x / l1) * r, aY = p1.y + (v1y / l1) * r;
+    const bX = p1.x + (v2x / l2) * r, bY = p1.y + (v2y / l2) * r;
+    d += ` L ${aX.toFixed(2)} ${aY.toFixed(2)} Q ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} ${bX.toFixed(2)} ${bY.toFixed(2)}`;
+  }
+  const last = clean[clean.length - 1];
+  d += ` L ${last.x.toFixed(2)} ${last.y.toFixed(2)}`;
+  return d;
+}
+
+function computeValidation() {
+  const overlapIds = new Set();
+  const oobIds = new Set();
+  const gfa1 = polyArea(state.poly1), gfa2 = polyArea(state.poly2), totGfa = gfa1 + gfa2;
+
+  [1, 2].forEach(fl => {
+    const poly = fl === 1 ? state.poly1 : state.poly2;
+    const fb = state.blocks.filter(b => b.floor === fl);
+    fb.forEach(b => { if (!rectInPoly(b, poly)) oobIds.add(b.id); });
+    for (let i = 0; i < fb.length; i++)
+      for (let j = i + 1; j < fb.length; j++)
+        if (rectsOverlap(fb[i], fb[j])) { overlapIds.add(fb[i].id); overlapIds.add(fb[j].id); }
+  });
+
+  // Live clean vs soil crossing check
+  const f1Flows = computeFlowGraph(1);
+  const segsOf = role => {
+    const out = [];
+    f1Flows.paths.filter(p => p.role === role).forEach(p => {
+      for (let i = 0; i < p.pts.length - 1; i++) out.push([p.pts[i], p.pts[i + 1]]);
+    });
+    return out;
+  };
+  const flowCrossings = [];
+  segsOf("clean").forEach(([a1, a2]) => {
+    segsOf("soil").forEach(([b1, b2]) => {
+      if (segsIntersect(a1, a2, b1, b2)) {
+        const ip = getIntersectionPt(a1, a2, b1, b2);
+        if (ip) flowCrossings.push(ip);
+      }
+    });
+  });
+
+  const f1Blocks = state.blocks.filter(b => b.floor === 1);
+  const f2Blocks = state.blocks.filter(b => b.floor === 2);
+  const f1Seats = f1Blocks.reduce((s, b) => s + (Number(b.seats)||0), 0);
+  const f2Seats = f2Blocks.reduce((s, b) => s + (Number(b.seats)||0), 0);
+  const totSeats = f1Seats + f2Seats;
+  const nfa1 = f1Blocks.filter(b => b.zone !== "CORE").reduce((s, b) => s + b.w * b.d, 0);
+  const core1 = f1Blocks.filter(b => b.zone === "CORE").reduce((s, b) => s + b.w * b.d, 0);
+  const circ1 = Math.max(0, gfa1 - nfa1 - core1);
+  const nfa2 = f2Blocks.filter(b => b.zone !== "CORE").reduce((s, b) => s + b.w * b.d, 0);
+  const core2 = f2Blocks.filter(b => b.zone === "CORE").reduce((s, b) => s + b.w * b.d, 0);
+  const circ2 = Math.max(0, gfa2 - nfa2 - core2);
+  const nfa = nfa1 + nfa2, circ = circ1 + circ2;
+  const eff = (nfa / totGfa) * 100, circPct = (circ / totGfa) * 100;
+
+  const sepInfo = [1, 2].map(fl => {
+    const poly = fl === 1 ? state.poly1 : state.poly2;
+    const s1 = state.blocks.find(b => b.floor === fl && b.code === "STAIR-1");
+    const s2 = state.blocks.find(b => b.floor === fl && b.code === "STAIR-2");
+    const diag = polyMaxDiag(poly);
+    if (!s1 || !s2) return {fl, sep: 0, req: 0.5 * diag, ok: false};
+    const sep = Math.hypot((s1.x + s1.w/2) - (s2.x + s2.w/2), (s1.y + s1.d/2) - (s2.y + s2.d/2));
+    return {fl, sep, req: 0.5 * diag, ok: sep >= 0.5 * diag};
+  });
+
+  const coresAligned = ["STAIR-1", "STAIR-2", "DUMB"].every(code => {
+    const c1 = state.blocks.find(b => b.floor === 1 && b.code === code);
+    const c2 = state.blocks.find(b => b.floor === 2 && b.code === code);
+    return c1 && c2 && Math.abs(c1.x - c2.x) < 0.01 && Math.abs(c1.y - c2.y) < 0.01;
+  });
+
+  // Structure 4x4 Modular Checks
+  const sg = state.structGrid;
+  let colCount = 0, bayRatioMax = 1.0;
+  const activeCols = [];
+  if (sg) {
+    const dxArr = sg.xs.slice(1).map((v, i) => v - sg.xs[i]);
+    const dyArr = sg.ys.slice(1).map((v, i) => v - sg.ys[i]);
+    for (const dx of dxArr) for (const dy of dyArr) bayRatioMax = Math.max(bayRatioMax, Math.max(dx/dy, dy/dx));
+    sg.xs.forEach(gx => sg.ys.forEach(gy => {
+      if (pointInPoly(gx, gy, state.poly1)) { colCount++; activeCols.push({x:gx, y:gy}); }
+    }));
+  }
+  const cantRatio = state.backspanM > 0 ? state.cantileverM / state.backspanM : 0;
+  const cantOk = cantRatio <= 0.35 + 1e-6;
+  const bayOk = bayRatioMax <= 1.50 + 1e-6;
+
+  // MEP Checks: Punching Shear (c + 2d), Space Program % GFA, Plenum, Kitchen Exhaust Separation
+  const dEffM = Math.max(0.15, ((state.slabMm || 140) - 30) / 1000.0);
+  const punchHalf = ((sg && sg.colSizeM) ? sg.colSizeM : 0.4) / 2 + 2 * dEffM; // 0.20 + 0.30 = 0.50m
+  const shaftConflicts = [];
+  (state.mepShafts || []).forEach(sh => {
+    const sx0 = sh.x, sy0 = sh.y, sx1 = sh.x + sh.w, sy1 = sh.y + sh.d;
+    activeCols.forEach(c => {
+      if (!(sx1 < c.x - punchHalf || sx0 > c.x + punchHalf || sy1 < c.y - punchHalf || sy0 > c.y + punchHalf)) {
+        shaftConflicts.push(sh.code);
+      }
+    });
+  });
+
+  const mepRoomArea = state.blocks.filter(b => b.zone === "MEP").reduce((s, b) => s + b.w * b.d, 0);
+  const shaftAreaTot = (state.mepShafts || []).reduce((s, sh) => s + sh.w * sh.d * sh.floors.length, 0);
+  const mepTotArea = mepRoomArea + shaftAreaTot * 0.5;
+  const mepPct = (mepTotArea / totGfa) * 100;
+  const mepPctOk = mepPct >= 4.0 && mepPct <= 10.0;
+
+  const f2fMm = Math.round((state.storyHeightM || 3.8) * 1000);
+  const clearMm = Math.round((state.clearHeightM || 2.95) * 1000);
+  const slabMm = state.slabMm || 140;
+  const beamDropMm = state.beamDropMm || 310;
+  const ductMm = state.mainDuctDepthMm || 200;
+  const availPlenum = f2fMm - clearMm - slabMm;
+  const reqPlenum = Math.max(beamDropMm + 180, ductMm + 200);
+  const plenumOk = availPlenum >= reqPlenum;
+
+  const exhShaft = (state.mepShafts || []).find(sh => sh.type === "kitchen_exhaust");
+  const exhDirect1F = exhShaft && exhShaft.floors.length === 1 && exhShaft.floors[0] === 1;
+
+  const mep1 = state.blocks.find(b => b.code === "MEP-01");
+  const mep1Ok = mep1 && mep1.floor === 1 && (mep1.w * mep1.d) >= 6.0 - 1e-6;
+  const san2 = state.blocks.find(b => b.code === "SAN-02");
+  const accOk = san2 && san2.floor === 1 && (san2.w * san2.d) >= 4.0 - 1e-6 && f1Seats >= 12;
+
+  const checks = [
+    {disc:"F&B",  label:"Tổng chỗ ngồi = 100 chỗ", val:`${totSeats} (T1:${f1Seats} / T2:${f2Seats})`, ok: totSeats === 100},
+    {disc:"F&B",  label:"Không đè block & gọn chu vi", val:`${overlapIds.size} đè · ${oobIds.size} vượt`, ok: overlapIds.size === 0 && oobIds.size === 0},
+    {disc:"F&B",  label:"Luồng 1 chiều bếp (0 cắt Sạch×Bẩn)", val:`${flowCrossings.length} giao cắt`, ok: flowCrossings.length === 0},
+    {disc:"QCVN", label:"Phân tán 2 thang TN T1 (QCVN 06)", val:`${sepInfo[0].sep.toFixed(1)}m / ≥${sepInfo[0].req.toFixed(1)}m`, ok: sepInfo[0].ok},
+    {disc:"QCVN", label:"Phân tán 2 thang TN T2 (QCVN 06)", val:`${sepInfo[1].sep.toFixed(1)}m / ≥${sepInfo[1].req.toFixed(1)}m`, ok: sepInfo[1].ok},
+    {disc:"QCVN", label:"Phòng Điện/PCCC MEP-01 (T1 ≥ 6m² · Khô)", val: mep1 ? `T${mep1.floor} · ${(mep1.w*mep1.d).toFixed(1)}m²` : "Thiếu", ok: !!mep1Ok},
+    {disc:"QCVN", label:"WC Tiếp cận SAN-02 & 3 xe lăn ở T1", val: san2 ? `T${san2.floor} · ${(san2.w*san2.d).toFixed(1)}m²` : "Thiếu", ok: !!accOk},
+    {disc:"KC",   label:"Lưới BTCT mô-đun (Tỷ lệ ô ≤ 1.5:1)", val:`${colCount} cột · ${bayRatioMax.toFixed(2)}:1`, ok: bayOk},
+    {disc:"KC",   label:"Console tiết kiệm (Lc/Lback ≤ 0.35)", val: state.cantileverM > 0 ? `${state.cantileverM}m (${cantRatio.toFixed(2)})` : "0m (Không console)", ok: cantOk},
+    {disc:"KC",   label:"Đồng trục đứng Thang 1, 2 & Thang tời", val: coresAligned ? "Khớp 100%" : "Lệch trục!", ok: coresAligned},
+    {disc:"MEP",  label:"6 Shaft/Riser ngoài vùng chọc thủng c+2d", val: shaftConflicts.length === 0 ? "0 va chạm" : `Va: ${shaftConflicts.join(",")}`, ok: shaftConflicts.length === 0},
+    {disc:"MEP",  label:"Tỷ lệ không gian MEP (MESB 4–10% GFA)", val:`${mepPct.toFixed(1)}% (${mepTotArea.toFixed(1)}m²)`, ok: mepPctOk},
+    {disc:"MEP",  label:"Trần kỹ thuật Plenum (H=3.8m · clear 2.95m)", val:`${availPlenum}mm / ≥${reqPlenum}mm`, ok: plenumOk},
+    {disc:"MEP",  label:"Tách ống khói bếp 1T (SH-EXH không xuyên T2)", val: exhDirect1F ? "Thẳng mái 1T" : "Xuyên T2!", ok: !!exhDirect1F},
+    {disc:"KT",   label:"Tối ưu hiệu dụng NFA / Giao thông", val:`${eff.toFixed(1)}% NFA · ${circPct.toFixed(1)}% GT`, ok: eff >= 65 && circPct <= 24}
+  ];
+
+  return {
+    overlapIds, oobIds, flowCrossings, f1Seats, f2Seats, totSeats,
+    gfa1, gfa2, totGfa, nfa, circ, circ1, circ2, eff, circPct,
+    sepInfo, colCount, cantRatio, mepPct, mepTotArea, shaftConflicts,
+    availPlenum, reqPlenum, punchHalf, activeCols, checks
+  };
+}
+
+// Render Live 3D Axonometric Massing + Structural Core + MEP Roof Exhaust/VRF
+function renderIso3D() {
+  const svg = document.getElementById("svg-iso");
+  svg.innerHTML = "";
+  const iso = (x, y, z) => {
+    const sx = 175 + (x - y) * 9.8;
+    const sy = 36 + (x + y) * 5.2 - z * 9.8;
+    return [sx, sy];
+  };
+  const drawPrism = (poly, z0, z1, topCol, sideColA, sideColB, strokeCol) => {
+    const faces = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
+      const depth = (p1[0] + p1[1] + p2[0] + p2[1]) / 2;
+      const isXEdge = Math.abs(p1[1] - p2[1]) < 0.01;
+      faces.push({p1, p2, depth, col: isXEdge ? sideColA : sideColB});
+    }
+    faces.sort((a, b) => a.depth - b.depth);
+    faces.forEach(f => {
+      const a = iso(f.p1[0], f.p1[1], z0), b = iso(f.p2[0], f.p2[1], z0);
+      const c = iso(f.p2[0], f.p2[1], z1), d = iso(f.p1[0], f.p1[1], z1);
+      el("polygon", {points:`${a[0]},${a[1]} ${b[0]},${b[1]} ${c[0]},${c[1]} ${d[0]},${d[1]}`, fill:f.col, stroke:strokeCol, "stroke-width":0.8}, svg);
+    });
+    const topPts = poly.map(p => iso(p[0], p[1], z1).join(",")).join(" ");
+    el("polygon", {points:topPts, fill:topCol, stroke:strokeCol, "stroke-width":1.2}, svg);
+  };
+
+  const H = state.storyHeightM || 3.8;
+  const bx = state.bbox.w, bd = state.bbox.d;
+  const ground = [[-1.5,-1.5],[bx+1.5,-1.5],[bx+1.5,bd+1.5],[-1.5,bd+1.5]].map(p => iso(p[0], p[1], 0).join(",")).join(" ");
+  el("polygon", {points:ground, fill:"#132033", stroke:"#334155", "stroke-width":0.8, "stroke-dasharray":"3 3"}, svg);
+
+  (state.outdoor[1] || []).forEach(o => {
+    const pts = [[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.d],[o.x,o.y+o.d]].map(p => iso(p[0], p[1], 0.05).join(",")).join(" ");
+    const fill = o.kind==="plaza" ? "rgba(16,185,129,0.30)" : (o.kind==="mep_ext" ? "rgba(239,68,68,0.28)" : "rgba(148,163,184,0.18)");
+    el("polygon", {points:pts, fill, stroke:o.kind==="mep_ext" ? "#f87171" : "#34d399", "stroke-width":0.9}, svg);
+  });
+
+  // Floor 1 Massing (0 -> H)
+  drawPrism(state.poly1, 0, H, "#1e3a5f", "#172d4a", "#12233b", "#60a5fa");
+
+  // Floor 2 Terrace & 1-Story Kitchen Roof MEP Highlight (z = H + 0.05)
+  (state.outdoor[2] || []).forEach(o => {
+    const pts = [[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.d],[o.x,o.y+o.d]].map(p => iso(p[0], p[1], H + 0.05).join(",")).join(" ");
+    if (o.kind === "terrace") {
+      el("polygon", {points:pts, fill:"rgba(52,211,153,0.40)", stroke:"#34d399", "stroke-width":1.0}, svg);
+    } else if (o.kind === "roof") {
+      el("polygon", {points:pts, fill:"rgba(14,116,144,0.34)", stroke:"#22d3ee", "stroke-width":0.9}, svg);
+    }
+  });
+
+  // Dedicated 1-Story Type I Kitchen Exhaust Stack (SH-EXH +1.2m above 1F Kitchen Roof!)
+  const exh = (state.mepShafts || []).find(s => s.type === "kitchen_exhaust" && s.floors.length === 1);
+  if (exh) {
+    const ep = [[exh.x,exh.y],[exh.x+exh.w,exh.y],[exh.x+exh.w,exh.y+exh.d],[exh.x,exh.y+exh.d]];
+    drawPrism(ep, H, H + 1.5, "#f97316", "#ea580c", "#c2410c", "#fed7aa");
+  }
+
+  // Floor 2 Massing (H -> 2H)
+  drawPrism(state.poly2, H, H * 2, "#3b2363", "#2e1a52", "#231440", "#c084fc");
+
+  // Protruding Vertical Cores (STAIR-1, STAIR-2, DUMB)
+  state.blocks.filter(b => b.floor === 2 && b.core).forEach(c => {
+    const cp = [[c.x,c.y],[c.x+c.w,c.y],[c.x+c.w,c.y+c.d],[c.x,c.y+c.d]];
+    drawPrism(cp, H * 2, H * 2 + 0.75, "#eab308", "#ca8a04", "#a16207", "#fef08a");
+  });
+
+  const pF1 = iso(bx + 1.0, 3.0, H * 0.5), pF2 = iso(0.5, 9.0, H * 2 + 0.5);
+  const t1 = el("text", {x:pF1[0], y:pF1[1], fill:"#93c5fd", "font-size":11, "font-weight":"bold", "font-family":"monospace"}, svg);
+  t1.textContent = `T1 (${polyArea(state.poly1).toFixed(0)}m² · +${H}m)`;
+  const t2 = el("text", {x:pF2[0] - 115, y:pF2[1], fill:"#e9d5ff", "font-size":11, "font-weight":"bold", "font-family":"monospace"}, svg);
+  t2.textContent = `T2 (${polyArea(state.poly2).toFixed(0)}m² · +${(H*2).toFixed(1)}m)`;
+  const tExh = el("text", {x:iso(15.5, 16.0, H + 1.8)[0] + 6, y:iso(15.5, 16.0, H + 1.8)[1], fill:"#fdba74", "font-size":10, "font-weight":"bold", "font-family":"monospace"}, svg);
+  if (exh) tExh.textContent = "SH-EXH (1T)";
+}
+
+let dragCtx = null;
+
+function renderFloor(floor, svgId, val) {
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = "";
+  const dim = state.bbox;
+  const poly = floor === 1 ? state.poly1 : state.poly2;
+  const ghostPoly = floor === 1 ? state.poly2 : state.poly1;
+  const pad = 1.75;
+  svg.setAttribute("viewBox", `${-pad} ${-pad} ${dim.w + pad * 2} ${dim.d + pad * 2}`);
+  const fy = y => dim.d - y;
+
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", {id:`pat-corr-${svgId}`, width:"0.55", height:"0.55", patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)"}, defs);
+  el("rect", {width:"0.55", height:"0.55", fill:"#1b2c44"}, pat);
+  el("line", {x1:"0", y1:"0", x2:"0", y2:"0.55", stroke:"#2b4363", "stroke-width":"0.07"}, pat);
+
+  const patGrn = el("pattern", {id:`pat-grn-${svgId}`, width:"0.7", height:"0.7", patternUnits:"userSpaceOnUse", patternTransform:"rotate(-45)"}, defs);
+  el("rect", {width:"0.7", height:"0.7", fill:"rgba(16,185,129,0.12)"}, patGrn);
+  el("line", {x1:"0", y1:"0", x2:"0", y2:"0.7", stroke:"rgba(52,211,153,0.28)", "stroke-width":"0.06"}, patGrn);
+
+  const patMep = el("pattern", {id:`pat-mep-${svgId}`, width:"0.7", height:"0.7", patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)"}, defs);
+  el("rect", {width:"0.7", height:"0.7", fill:"rgba(239,68,68,0.10)"}, patMep);
+  el("line", {x1:"0", y1:"0", x2:"0", y2:"0.7", stroke:"rgba(248,113,113,0.26)", "stroke-width":"0.06"}, patMep);
+
+  const markerColors = [
+    ["sky","#38bdf8"],["grn","#22c55e"],["red","#f87171"],
+    ["teal","#10b981"],["rose","#fb7185"],["fuch","#e879f9"],["yel","#facc15"]
+  ];
+  const colToMk = Object.fromEntries(markerColors.map(([k,c]) => [c, `mk-${svgId}-${k}`]));
+  markerColors.forEach(([k, col]) => {
+    const m = el("marker", {id:`mk-${svgId}-${k}`, viewBox:"0 0 10 10", refX:"8.5", refY:"5", markerWidth:"4.6", markerHeight:"4.6", orient:"auto"}, defs);
+    el("path", {d:"M 0 1.2 L 9.5 5 L 0 8.8 z", fill:col}, m);
+  });
+
+  // Subtle Lot Grid
+  for (let gx = 0; gx <= dim.w; gx += 2) {
+    el("line", {x1:gx, y1:0, x2:gx, y2:dim.d, stroke:"rgba(148,163,184,0.08)", "stroke-width":0.025}, svg);
+    const t = el("text", {x:gx, y:dim.d + 0.65, fill:"#64748b", "font-size":0.37, "text-anchor":"middle", "font-family":"monospace"}, svg);
+    t.textContent = gx + "m";
+  }
+  for (let gy = 0; gy <= dim.d; gy += 2) {
+    el("line", {x1:0, y1:gy, x2:dim.w, y2:gy, stroke:"rgba(148,163,184,0.08)", "stroke-width":0.025}, svg);
+    const t = el("text", {x:-0.30, y:fy(gy) + 0.13, fill:"#64748b", "font-size":0.37, "text-anchor":"end", "font-family":"monospace"}, svg);
+    t.textContent = gy + "m";
+  }
+
+  // Outdoor / Terrace / Roof Context Zones
+  ((state.outdoor && state.outdoor[floor]) || []).forEach(o => {
+    const isGreen = o.kind === "plaza" || o.kind === "terrace";
+    const isMepExt = o.kind === "mep_ext";
+    el("rect", {
+      x:o.x, y:fy(o.y + o.d), width:o.w, height:o.d, rx:0.15,
+      fill: isGreen ? `url(#pat-grn-${svgId})` : (isMepExt ? `url(#pat-mep-${svgId})` : "rgba(14,116,144,0.12)"),
+      stroke: isGreen ? "rgba(52,211,153,0.55)" : (isMepExt ? "rgba(248,113,113,0.55)" : "rgba(34,211,238,0.40)"),
+      "stroke-width":0.06, "stroke-dasharray":"0.28 0.18"
+    }, svg);
+    const lines = o.label.split("\n");
+    const cx = o.x + o.w / 2, cy = fy(o.y + o.d / 2);
+    lines.forEach((ln, idx) => {
+      const t = el("text", {
+        x:cx, y:cy + (idx - (lines.length-1)/2) * 0.42,
+        fill: isGreen ? "#6ee7b7" : (isMepExt ? "#fca5a5" : "#67e8f9"), "font-size":0.29, "font-weight":"bold",
+        "text-anchor":"middle", "dominant-baseline":"central", "font-family":"monospace"
+      }, svg);
+      t.textContent = ln;
+    });
+  });
+
+  // Sculpted Floor Slab Polygon (Hatched Circulation Space)
+  const polyPts = poly.map(p => `${p[0]},${fy(p[1])}`).join(" ");
+  el("polygon", {points:polyPts, fill:`url(#pat-corr-${svgId})`, stroke:"#e2e8f0", "stroke-width":0.16, "stroke-linejoin":"miter"}, svg);
+
+  // Corridor Highlight Labels
+  ((state.corridors && state.corridors[floor]) || []).forEach(c => {
+    el("rect", {x:c.x, y:fy(c.y + c.d), width:c.w, height:c.d, fill:"rgba(56,189,248,0.06)", stroke:"rgba(148,163,184,0.22)", "stroke-width":0.04, "stroke-dasharray":"0.22 0.16"}, svg);
+    if (c.label) {
+      const cx = c.x + c.w / 2, cy = fy(c.y + c.d / 2);
+      const isVert = c.d > c.w * 1.6;
+      const t = el("text", {x:cx, y:cy, fill:"rgba(186,230,253,0.42)", "font-size":0.28, "font-weight":"bold", "text-anchor":"middle", "dominant-baseline":"central", "font-family":"monospace", transform: isVert ? `rotate(-90 ${cx} ${cy})` : ""}, svg);
+      t.textContent = c.label;
+    }
+  });
+
+  // Ghost Projection of Other Floor's Perimeter
+  if (document.getElementById("chk-ghost").checked) {
+    const gPts = ghostPoly.map(p => `${p[0]},${fy(p[1])}`).join(" ");
+    el("polygon", {points:gPts, fill:"none", stroke:"#fcd34d", "stroke-width":0.09, "stroke-dasharray":"0.45 0.28", "stroke-opacity":0.75, style:"pointer-events:none"}, svg);
+  }
+
+  // Blocks + Doors
+  const fb = state.blocks.filter(b => b.floor === floor);
+  fb.forEach(b => {
+    const st = ZONE_STYLE[b.zone] || ZONE_STYLE.FOH;
+    const isSel = b.id === selectedId;
+    const isErr = val.overlapIds.has(b.id) || val.oobIds.has(b.id);
+    const g = el("g", {class:"blk-group", "data-id":b.id}, svg);
+
+    const rx = b.x, ry = fy(b.y + b.d);
+    el("rect", {
+      x: rx + 0.04, y: ry + 0.04, width: Math.max(0.2, b.w - 0.08), height: Math.max(0.2, b.d - 0.08),
+      rx: 0.14, fill: st.fill, "fill-opacity": isSel ? 0.95 : 0.85,
+      stroke: isErr ? "#ef4444" : (isSel ? "#facc15" : st.stroke),
+      "stroke-width": isErr ? 0.19 : (isSel ? 0.16 : 0.09),
+      "stroke-dasharray": b.core ? "0.26 0.12" : ""
+    }, g);
+
+    // Door symbols on edges
+    (b.doors || []).forEach(dr => {
+      const dp = doorPt(b, dr.side, dr.pos, 0);
+      const dx = dp.x, dy = fy(dp.y), dw = 0.70;
+      const horiz = dr.side === "N" || dr.side === "S";
+      if (horiz) {
+        el("line", {x1:dx - dw/2, y1:dy, x2:dx + dw/2, y2:dy, stroke:"#0c1422", "stroke-width":0.16}, g);
+        el("line", {x1:dx - dw/2, y1:dy, x2:dx + dw/2, y2:dy, stroke:"#ffffff", "stroke-width":0.06, "stroke-dasharray":"0.12 0.08"}, g);
+        const sgn = dr.side === "N" ? 1 : -1;
+        el("line", {x1:dx - dw/2, y1:dy, x2:dx - dw/2 + 0.32, y2:dy + sgn * 0.32, stroke:"#f8fafc", "stroke-width":0.05}, g);
+      } else {
+        el("line", {x1:dx, y1:dy - dw/2, x2:dx, y2:dy + dw/2, stroke:"#0c1422", "stroke-width":0.16}, g);
+        el("line", {x1:dx, y1:dy - dw/2, x2:dx, y2:dy + dw/2, stroke:"#ffffff", "stroke-width":0.06, "stroke-dasharray":"0.12 0.08"}, g);
+        const sgn = dr.side === "E" ? -1 : 1;
+        el("line", {x1:dx, y1:dy - dw/2, x2:dx + sgn * 0.32, y2:dy - dw/2 + 0.32, stroke:"#f8fafc", "stroke-width":0.05}, g);
+      }
+      if (dr.tag) {
+        const tagCol = dr.tag === "OUT" ? "#4ade80" : (dr.tag === "IN" || dr.tag === "PCCC" ? "#f87171" : (dr.tag === "TER" ? "#34d399" : (dr.tag === "NKT" || dr.tag === "EL" ? "#22d3ee" : "#facc15")));
+        const ox = dr.side === "E" ? -0.45 : (dr.side === "W" ? 0.45 : 0);
+        const oy = dr.side === "N" ? 0.34 : (dr.side === "S" ? -0.34 : 0);
+        const tw = dr.tag.length * 0.20 + 0.24;
+        el("rect", {x:dx + ox - tw/2, y:dy + oy - 0.17, width:tw, height:0.34, rx:0.10, fill:"rgba(10,16,28,0.92)", stroke:tagCol, "stroke-width":0.035, style:"pointer-events:none"}, g);
+        const dt = el("text", {x:dx + ox, y:dy + oy + 0.08, fill:tagCol, "font-size":0.22, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace", style:"pointer-events:none"}, g);
+        dt.textContent = dr.tag;
+      }
+    });
+
+    const cx = rx + b.w / 2, cy = ry + b.d / 2;
+    const area = (b.w * b.d).toFixed(1);
+    const fsz = Math.min(0.44, Math.max(0.25, Math.min(b.w, b.d) * 0.22));
+    const t1 = el("text", {x:cx, y:cy - fsz * 0.38, fill:st.text, "font-size":fsz, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace", style:"pointer-events:none"}, g);
+    t1.textContent = b.code;
+    const t2 = el("text", {x:cx, y:cy + fsz * 0.56, fill:"#e2e8f0", "font-size":fsz * 0.78, "text-anchor":"middle", "font-family":"sans-serif", style:"pointer-events:none"}, g);
+    t2.textContent = `${area}m²` + (b.seats > 0 ? ` · ${b.seats}c` : "");
+    if (b.d >= 2.4 && b.w >= 2.4) {
+      const t3 = el("text", {x:cx, y:cy + fsz * 1.42, fill:"#cbd5e1", "font-size":fsz * 0.60, "text-anchor":"middle", "font-family":"sans-serif", style:"pointer-events:none"}, g);
+      t3.textContent = b.name.length > 22 ? b.name.slice(0, 21) + "…" : b.name;
+    }
+
+    const rh = el("polygon", {
+      points: `${rx + b.w - 0.48},${ry + b.d - 0.06} ${rx + b.w - 0.06},${ry + b.d - 0.06} ${rx + b.w - 0.06},${ry + b.d - 0.48}`,
+      fill: isSel ? "#facc15" : st.stroke, "fill-opacity": 0.9, class:"resize-handle"
+    }, g);
+
+    g.addEventListener("pointerdown", e => {
+      if (e.target === rh) return;
+      e.stopPropagation();
+      selectedId = b.id; pushHistory();
+      const pt = svgPoint(svg, e);
+      dragCtx = {mode:"move", id:b.id, svg, floor, startX:pt.x, startY:pt.y, origX:b.x, origY:b.y};
+      svg.setPointerCapture(e.pointerId);
+      renderAll();
+    });
+    rh.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      selectedId = b.id; pushHistory();
+      const pt = svgPoint(svg, e);
+      dragCtx = {mode:"resize", id:b.id, svg, floor, startX:pt.x, startY:pt.y, origW:b.w, origD:b.d, origY:b.y};
+      svg.setPointerCapture(e.pointerId);
+      renderAll();
+    });
+  });
+
+  // LAYER A: Modular 4x4 BTCT Structural Column Grid + Punching Shear Halos (c + 2d)
+  const showStruct = document.getElementById("chk-struct").checked;
+  const showMep = document.getElementById("chk-mep").checked;
+  if (showStruct && state.structGrid) {
+    const sg = state.structGrid;
+    const gStr = el("g", {style:"pointer-events:none"}, svg);
+    sg.xs.forEach((gx, idx) => {
+      el("line", {x1:gx, y1:0, x2:gx, y2:dim.d, stroke:"rgba(244,63,94,0.42)", "stroke-width":0.045, "stroke-dasharray":"0.35 0.18 0.08 0.18"}, gStr);
+      el("circle", {cx:gx, cy:-0.62, r:0.34, fill:"#1e293b", stroke:"#fb7185", "stroke-width":0.055}, gStr);
+      const t = el("text", {x:gx, y:-0.62, fill:"#fda4af", "font-size":0.34, "font-weight":"bold", "text-anchor":"middle", "dominant-baseline":"central", "font-family":"monospace"}, gStr);
+      t.textContent = sg.xLbl[idx];
+    });
+    sg.ys.forEach((gy, idx) => {
+      el("line", {x1:0, y1:fy(gy), x2:dim.w, y2:fy(gy), stroke:"rgba(244,63,94,0.42)", "stroke-width":0.045, "stroke-dasharray":"0.35 0.18 0.08 0.18"}, gStr);
+      el("circle", {cx:dim.w + 0.62, cy:fy(gy), r:0.34, fill:"#1e293b", stroke:"#fb7185", "stroke-width":0.055}, gStr);
+      const t = el("text", {x:dim.w + 0.62, y:fy(gy), fill:"#fda4af", "font-size":0.34, "font-weight":"bold", "text-anchor":"middle", "dominant-baseline":"central", "font-family":"monospace"}, gStr);
+      t.textContent = sg.yLbl[idx];
+    });
+    const cs = sg.colSizeM || 0.4;
+    sg.xs.forEach(gx => sg.ys.forEach(gy => {
+      if (pointInPoly(gx, gy, poly)) {
+        if (showMep) {
+          // Punching shear keep-out zone c + 2d around each column
+          const ph = val.punchHalf;
+          el("rect", {
+            x:gx - ph, y:fy(gy) - ph, width:ph * 2, height:ph * 2, rx:0.08,
+            fill:"rgba(244,63,94,0.08)", stroke:"rgba(244,63,94,0.45)", "stroke-width":0.035, "stroke-dasharray":"0.14 0.10"
+          }, gStr);
+        }
+        el("rect", {x:gx - cs/2, y:fy(gy) - cs/2, width:cs, height:cs, fill:"#f43f5e", stroke:"#ffffff", "stroke-width":0.045}, gStr);
+      }
+    }));
+  }
+
+  // LAYER B: Synchronized MEP Technical Shafts, Horizontal Trunks & Outdoor Pads
+  if (showMep) {
+    const gMep = el("g", {style:"pointer-events:none"}, svg);
+    // Horizontal MEP trunks along corridor plenum
+    ((state.mepTrunks && state.mepTrunks[floor]) || []).forEach(tr => {
+      const col = tr.kind === "hvac" ? "#22d3ee" : (tr.kind === "fire" ? "#ef4444" : (tr.kind === "elec" ? "#f59e0b" : "#38bdf8"));
+      const dStr = roundedPolylineD(tr.pts.map(p => ({x:p[0], y:p[1]})), fy, 0.22);
+      if (dStr) {
+        el("path", {d:dStr, fill:"none", stroke:col, "stroke-width":tr.kind === "hvac" ? 0.13 : 0.08, "stroke-dasharray":tr.kind === "hvac" ? "0.42 0.20" : "0.24 0.16", "stroke-opacity":0.82}, gMep);
+      }
+    });
+
+    // Vertical Technical Shafts / Risers
+    (state.mepShafts || []).filter(sh => sh.floors.includes(floor)).forEach(sh => {
+      const ss = SHAFT_STYLE[sh.type] || SHAFT_STYLE.hvac;
+      const isConflict = val.shaftConflicts.includes(sh.code);
+      const sx = sh.x, sy = fy(sh.y + sh.d);
+      el("rect", {
+        x:sx, y:sy, width:sh.w, height:sh.d, rx:0.08,
+        fill:ss.fill, "fill-opacity":0.92,
+        stroke:isConflict ? "#ff0000" : ss.stroke,
+        "stroke-width":isConflict ? 0.14 : 0.075
+      }, gMep);
+      // Standard CAD shaft cross-hatch X
+      el("line", {x1:sx + 0.05, y1:sy + 0.05, x2:sx + sh.w - 0.05, y2:sy + sh.d - 0.05, stroke:ss.stroke, "stroke-width":0.035, "stroke-opacity":0.65}, gMep);
+      el("line", {x1:sx + sh.w - 0.05, y1:sy + 0.05, x2:sx + 0.05, y2:sy + sh.d - 0.05, stroke:ss.stroke, "stroke-width":0.035, "stroke-opacity":0.65}, gMep);
+      // Pill label above shaft
+      const lbl = sh.code;
+      const bw = lbl.length * 0.19 + 0.24;
+      const lx = sx + sh.w / 2, ly = sy - 0.18;
+      el("rect", {x:lx - bw/2, y:ly - 0.17, width:bw, height:0.32, rx:0.09, fill:"rgba(10,16,28,0.95)", stroke:ss.stroke, "stroke-width":0.04}, gMep);
+      const t = el("text", {x:lx, y:ly + 0.07, fill:ss.text, "font-size":0.21, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace"}, gMep);
+      t.textContent = lbl;
+    });
+
+    // Outdoor MEP Tags (Grease Trap, FDC, VRF+Gen, Fresh Air OA)
+    ((state.mepOutdoorTags && state.mepOutdoorTags[floor]) || []).forEach(tg => {
+      const tx = tg.x + (tg.side === "E" ? 0.55 : 0);
+      const ty = fy(tg.y);
+      const bw = tg.label.length * 0.17 + 0.34;
+      const cx = Math.max(bw/2 - 1.4, Math.min(dim.w + 1.45 - bw/2, tx));
+      el("rect", {x:cx - bw/2, y:ty - 0.20, width:bw, height:0.38, rx:0.10, fill:"rgba(10,16,28,0.94)", stroke:tg.color, "stroke-width":0.045}, gMep);
+      const t = el("text", {x:cx, y:ty + 0.08, fill:tg.color, "font-size":0.22, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace"}, gMep);
+      t.textContent = tg.label;
+    });
+  }
+
+  // LAYER C: 5 Corridor-Routed Circulation Flows
+  const enabledFlows = {
+    guest:     document.getElementById("flw-guest").checked,
+    service:   document.getElementById("flw-service").checked,
+    logistics: document.getElementById("flw-logistics").checked,
+    staff:     document.getElementById("flw-staff").checked,
+    egress:    document.getElementById("flw-egress").checked
+  };
+  const animate = document.getElementById("chk-anim").checked;
+  const fg = computeFlowGraph(floor);
+  const gFlows = el("g", {style:"pointer-events:none"}, svg);
+
+  fg.paths.forEach(p => {
+    if (!enabledFlows[p.group]) return;
+    const dStr = roundedPolylineD(p.pts, fy, 0.28);
+    if (!dStr) return;
+    el("path", {d:dStr, fill:"none", stroke:"rgba(10,16,28,0.74)", "stroke-width":0.22, "stroke-linecap":"round", "stroke-linejoin":"round"}, gFlows);
+    const pAttrs = {d:dStr, fill:"none", stroke:p.color, "stroke-width": p.group === "egress" ? 0.12 : 0.11, "stroke-linecap":"round", "stroke-linejoin":"round"};
+    if (p.arrowEnd) pAttrs["marker-end"] = `url(#${colToMk[p.color]})`;
+    if (p.dashed || animate) {
+      pAttrs["stroke-dasharray"] = p.group === "egress" ? "0.38 0.20" : (p.dashed ? "0.28 0.18" : "0.48 0.24");
+      if (animate) pAttrs["class"] = "flow-anim";
+    }
+    el("path", pAttrs, gFlows);
+  });
+
+  fg.portals.forEach(p => {
+    if (!enabledFlows[p.group]) return;
+    let bx = p.pt.x, by = fy(p.pt.y);
+    if (p.side === "S") by += 0.96;
+    else if (p.side === "N") by -= 0.78;
+    else if (p.side === "E") bx += 0.45;
+    const bw = p.label.length * 0.20 + 0.40;
+    const clampedX = Math.max(bw/2 - 1.45, Math.min(dim.w + 1.45 - bw/2, bx));
+    el("rect", {x:clampedX - bw/2, y:by - 0.26, width:bw, height:0.50, rx:0.14, fill:"rgba(10,16,28,0.96)", stroke:p.color, "stroke-width":0.055}, gFlows);
+    const pt = el("text", {x:clampedX, y:by + 0.09, fill:p.color, "font-size":0.26, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace"}, gFlows);
+    pt.textContent = p.label;
+  });
+
+  if (floor === 1 && val.flowCrossings.length > 0 && (enabledFlows.service || enabledFlows.logistics)) {
+    val.flowCrossings.forEach(ip => {
+      const ix = ip.x, iy = fy(ip.y);
+      el("circle", {cx:ix, cy:iy, r:0.46, fill:"rgba(239,68,68,0.42)", stroke:"#ef4444", "stroke-width":0.10}, gFlows);
+      const tx = el("text", {x:ix, y:iy + 0.15, fill:"#ffffff", "font-size":0.44, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace"}, gFlows);
+      tx.textContent = "✕";
+    });
+  }
+
+  if (document.getElementById("chk-diag").checked) {
+    const s1 = fb.find(b => b.code === "STAIR-1"), s2 = fb.find(b => b.code === "STAIR-2");
+    if (s1 && s2) {
+      const x1 = s1.x + s1.w/2, y1 = fy(s1.y + s1.d/2), x2 = s2.x + s2.w/2, y2 = fy(s2.y + s2.d/2);
+      const info = val.sepInfo[floor - 1];
+      el("line", {x1, y1, x2, y2, stroke:info.ok ? "#fde047" : "#ef4444", "stroke-width":0.075, "stroke-dasharray":"0.20 0.18", "stroke-opacity":0.75, style:"pointer-events:none"}, svg);
+      const mx = (x1 + x2)/2, my = (y1 + y2)/2;
+      el("rect", {x:mx - 1.45, y:my - 0.32, width:2.9, height:0.64, rx:0.16, fill:"rgba(14,22,36,0.92)", stroke:info.ok ? "#facc15" : "#ef4444", "stroke-width":0.055, style:"pointer-events:none"}, svg);
+      const tl = el("text", {x:mx, y:my + 0.11, fill:info.ok ? "#fef08a" : "#fca5a5", "font-size":0.34, "font-weight":"bold", "text-anchor":"middle", "font-family":"monospace", style:"pointer-events:none"}, svg);
+      tl.textContent = `↔ ${info.sep.toFixed(1)}m`;
+    }
+  }
+}
+
+function svgPoint(svg, e) {
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+["svg-f1", "svg-f2"].forEach(id => {
+  const svg = document.getElementById(id);
+  svg.addEventListener("pointermove", e => {
+    if (!dragCtx || dragCtx.svg !== svg) return;
+    const b = state.blocks.find(x => x.id === dragCtx.id);
+    if (!b) return;
+    const dim = state.bbox;
+    const pt = svgPoint(svg, e);
+    const dx = pt.x - dragCtx.startX, dyWorld = -(pt.y - dragCtx.startY);
+    if (dragCtx.mode === "move") {
+      b.x = Math.max(0, Math.min(dim.w - b.w, snap(dragCtx.origX + dx)));
+      b.y = Math.max(0, Math.min(dim.d - b.d, snap(dragCtx.origY + dyWorld)));
+    } else if (dragCtx.mode === "resize") {
+      const nw = Math.max(1.0, Math.min(dim.w - b.x, snap(dragCtx.origW + dx)));
+      const nd = Math.max(1.0, Math.min(dragCtx.origY + dragCtx.origD, snap(dragCtx.origD - dyWorld)));
+      const ny = snap((dragCtx.origY + dragCtx.origD) - nd);
+      b.w = nw; b.d = nd; b.y = Math.max(0, ny);
+    }
+    if (b.core && document.getElementById("chk-sync").checked) {
+      state.blocks.filter(o => o.code === b.code && o.id !== b.id).forEach(o => { o.x = b.x; o.y = b.y; o.w = b.w; o.d = b.d; });
+    }
+    renderAll();
+  });
+  svg.addEventListener("pointerup", () => { dragCtx = null; });
+});
+
+function renderAll() {
+  const val = computeValidation();
+  renderFloor(1, "svg-f1", val);
+  renderFloor(2, "svg-f2", val);
+  renderIso3D();
+
+  document.getElementById("preset-desc").textContent = state.desc;
+  document.getElementById("iso-badge").textContent = state.badge;
+  document.getElementById("f1-hdr-info").textContent = `${val.gfa1.toFixed(1)} m² · GT ${(val.circ1/val.gfa1*100).toFixed(1)}%`;
+  document.getElementById("f2-hdr-info").textContent = `${val.gfa2.toFixed(1)} m² · GT ${(val.circ2/val.gfa2*100).toFixed(1)}%`;
+  document.getElementById("f1-seats-badge").textContent = `${val.f1Seats} chỗ`;
+  document.getElementById("f2-seats-badge").textContent = `${val.f2Seats} chỗ`;
+
+  document.getElementById("kpi-gfa").textContent = `${val.totGfa.toFixed(1)} m²`;
+  document.getElementById("kpi-gfa-sub").textContent = `T1 ${val.gfa1.toFixed(0)} + T2 ${val.gfa2.toFixed(0)} · H=${state.storyHeightM}m`;
+  document.getElementById("kpi-nfa").textContent = `${val.nfa.toFixed(1)} m²`;
+  document.getElementById("kpi-eff").textContent = `${val.eff.toFixed(1)}% NFA · ${val.circPct.toFixed(1)}% GT`;
+  document.getElementById("kpi-seats").textContent = `${val.totSeats} chỗ`;
+  document.getElementById("kpi-seats").className = "text-sm font-bold font-mono tabular-nums mt-0.5 " + (val.totSeats===100 && val.flowCrossings.length===0 ? "text-[var(--success)]" : "text-[var(--error)]");
+  document.getElementById("kpi-seats-sub").textContent = `T1:${val.f1Seats} · T2:${val.f2Seats} · ${val.flowCrossings.length} cắt`;
+
+  document.getElementById("kpi-struct").textContent = `${val.colCount} cột 400²`;
+  document.getElementById("kpi-struct-sub").textContent = state.cantileverM > 0 ? `Console ${state.cantileverM}m (${val.cantRatio.toFixed(2)})` : `Không console · B30`;
+
+  document.getElementById("kpi-mep").textContent = `${val.mepPct.toFixed(1)}% GFA`;
+  document.getElementById("kpi-mep").className = "text-sm font-bold font-mono tabular-nums mt-0.5 " + (val.shaftConflicts.length===0 && val.mepPct>=4 ? "text-[var(--success)]" : "text-[var(--warning)]");
+  document.getElementById("kpi-mep-sub").textContent = `${(state.mepShafts||[]).length} Shaft · ${val.shaftConflicts.length} va cột`;
+
+  const passCnt = val.checks.filter(c => c.ok).length;
+  const allPass = passCnt === val.checks.length;
+  document.getElementById("kpi-status").textContent = `${passCnt}/${val.checks.length} PASS`;
+  document.getElementById("kpi-status").className = "text-sm font-bold font-mono mt-0.5 " + (allPass ? "text-[var(--success)]" : "text-[var(--warning)]");
+  document.getElementById("chk-summary-badge").textContent = `${passCnt}/${val.checks.length} PASS`;
+  document.getElementById("chk-summary-badge").className = "font-mono text-[11px] font-bold " + (allPass ? "text-[var(--success)]" : "text-[var(--warning)]");
+
+  const discCol = {
+    "F&B":"bg-emerald-500/20 text-emerald-300",
+    "QCVN":"bg-amber-500/20 text-amber-300",
+    "KC":"bg-rose-500/20 text-rose-300",
+    "MEP":"bg-cyan-500/20 text-cyan-300",
+    "KT":"bg-indigo-500/20 text-indigo-300"
+  };
+
+  const ul = document.getElementById("checks-list");
+  ul.innerHTML = "";
+  val.checks.forEach(c => {
+    const li = document.createElement("li");
+    li.className = "flex items-center justify-between gap-1.5 py-0.5 border-b border-[var(--border)]/50 last:border-0";
+    li.innerHTML = `<div class="min-w-0 flex items-center gap-1.5"><span class="font-bold ${c.ok ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${c.ok ? '✓' : '✕'}</span><span class="px-1 py-0.2 rounded text-[10px] font-mono font-bold shrink-0 ${discCol[c.disc] || ''}">${c.disc}</span><span class="truncate">${c.label}</span></div><span class="font-mono shrink-0 text-[11px] ${c.ok ? 'text-[var(--muted-foreground)]' : 'text-[var(--error)] font-bold'}">${c.val}</span>`;
+    ul.appendChild(li);
+  });
+
+  const sel = state.blocks.find(b => b.id === selectedId);
+  if (!sel) {
+    document.getElementById("ed-empty").classList.remove("hidden");
+    document.getElementById("ed-form").classList.add("hidden");
+  } else {
+    document.getElementById("ed-empty").classList.add("hidden");
+    document.getElementById("ed-form").classList.remove("hidden");
+    document.getElementById("ed-code").textContent = `${sel.code} (Tầng ${sel.floor})`;
+    document.getElementById("ed-zone-badge").textContent = sel.zone;
+    document.getElementById("ed-area-live").textContent = `${(sel.w * sel.d).toFixed(2)} m²`;
+    document.getElementById("ed-name").value = sel.name;
+    document.getElementById("ed-x").value = sel.x;
+    document.getElementById("ed-y").value = sel.y;
+    document.getElementById("ed-w").value = sel.w;
+    document.getElementById("ed-d").value = sel.d;
+    document.getElementById("ed-seats").value = sel.seats || 0;
+    document.getElementById("ed-target").value = sel.target || 0;
+  }
+
+  const exportObj = {
+    preset_base: "PA-" + activePreset,
+    synchronized_disciplines: ["restaurant-design", "structure-design", "mep-design", "qcvn-bxd", "autocad-mcp-premium"],
+    massing: state.badge,
+    elevation: {
+      story_height_m: state.storyHeightM,
+      clear_height_m: state.clearHeightM,
+      slab_mm: state.slabMm,
+      beam_drop_mm: state.beamDropMm,
+      avail_plenum_mm: val.availPlenum,
+      req_plenum_mm: val.reqPlenum,
+      stair_risers: 22,
+      stair_riser_mm: +(state.storyHeightM * 1000 / 22).toFixed(1)
+    },
+    structure_4x4: {
+      grid_x_m: state.structGrid?.xs || [],
+      grid_y_m: state.structGrid?.ys || [],
+      columns_count: val.colCount,
+      column_size_mm: "400x400",
+      primary_beam_mm: "250x450",
+      concrete_rebar: "B30 / CB400-V",
+      cantilever_m: state.cantileverM,
+      cantilever_ratio: +val.cantRatio.toFixed(3)
+    },
+    mep_5discipline: {
+      hvac_system: "VRF + DOAS (32.8 ton / 115.4 kW)",
+      electrical_kva: {demand_kva: 44.5, transformer_kva: 75, standby_gen_kw: 13.2, nec_clearance_mm: 1200, max_branch_m: 18.5},
+      plumbing: {pressure_zones: 1, soil_stack_mm: 100, drain_slope_pct: 2.1, grease_trap: "Exterior 3-chamber GT"},
+      fire_protection: {standard: "TCVN 7336:2021 + QCVN 06", hazard: "ordinary", heads_per_floor: 21, risers: 1},
+      mep_area_pct_gfa: +val.mepPct.toFixed(2),
+      shaft_punching_conflicts: val.shaftConflicts.length,
+      shafts: state.mepShafts || []
+    },
+    floors: {
+      floor_1: {gfa_m2: +val.gfa1.toFixed(1), polygon: state.poly1},
+      floor_2: {gfa_m2: +val.gfa2.toFixed(1), polygon: state.poly2},
+      total_gfa_m2: +val.totGfa.toFixed(1),
+      total_nfa_m2: +val.nfa.toFixed(1),
+      circulation_pct: +val.circPct.toFixed(1),
+      total_seats: val.totSeats,
+      food_soil_crossings: val.flowCrossings.length
+    },
+    blocks: state.blocks.map(b => ({
+      code:b.code, name:b.name, floor:b.floor, zone:b.zone,
+      x:b.x, y:b.y, w:b.w, d:b.d, area_m2:+(b.w*b.d).toFixed(2), seats:b.seats||0
+    }))
+  };
+  document.getElementById("json-preview").textContent = JSON.stringify(exportObj, null, 2);
+}
+
+function bindEd(id, field, isNum) {
+  document.getElementById(id).addEventListener("change", e => {
+    const sel = state.blocks.find(b => b.id === selectedId);
+    if (!sel) return;
+    pushHistory();
+    sel[field] = isNum ? (parseFloat(e.target.value) || 0) : e.target.value;
+    if (sel.core && document.getElementById("chk-sync").checked && ["x","y","w","d"].includes(field)) {
+      state.blocks.filter(o => o.code === sel.code && o.id !== sel.id).forEach(o => { o[field] = sel[field]; });
+    }
+    renderAll();
+  });
+}
+bindEd("ed-name", "name", false); bindEd("ed-x", "x", true); bindEd("ed-y", "y", true);
+bindEd("ed-w", "w", true); bindEd("ed-d", "d", true); bindEd("ed-seats", "seats", true); bindEd("ed-target", "target", true);
+
+document.getElementById("btn-swap-floor").onclick = () => {
+  const sel = state.blocks.find(b => b.id === selectedId);
+  if (!sel || sel.core) return;
+  pushHistory();
+  sel.floor = sel.floor === 1 ? 2 : 1;
+  renderAll();
+};
+document.getElementById("btn-del-block").onclick = () => {
+  const sel = state.blocks.find(b => b.id === selectedId);
+  if (!sel || sel.core) return;
+  pushHistory();
+  state.blocks = state.blocks.filter(b => b.id !== selectedId);
+  selectedId = state.blocks[0]?.id || null;
+  renderAll();
+};
+document.getElementById("btn-add-block").onclick = () => {
+  pushHistory();
+  const nid = "custom-" + Date.now();
+  state.blocks.push({id:nid, code:"NEW-01", name:"Phòng bổ sung", floor:2, zone:"FOH", x:4.0, y:5.0, w:3.0, d:2.5, seats:0, target:7.5, doors:[{side:"W",pos:0.5}]});
+  selectedId = nid;
+  renderAll();
+};
+document.getElementById("btn-undo").onclick = () => { if (!historyStack.length) return; state = JSON.parse(historyStack.pop()); renderAll(); };
+document.getElementById("btn-reset").onclick = () => { pushHistory(); state = JSON.parse(JSON.stringify(PRESETS[activePreset])); selectedId = state.blocks[0].id; renderAll(); };
+
+function loadPreset(key) {
+  pushHistory();
+  activePreset = key;
+  state = JSON.parse(JSON.stringify(PRESETS[key]));
+  selectedId = state.blocks.find(b => b.code === "FOH-03A")?.id || state.blocks[0].id;
+  ["1","2","3"].forEach(k => {
+    document.getElementById("preset-" + k).className = k === key
+      ? "px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+      : "px-3 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+  });
+  renderAll();
+}
+document.getElementById("preset-1").onclick = () => loadPreset("1");
+document.getElementById("preset-2").onclick = () => loadPreset("2");
+document.getElementById("preset-3").onclick = () => loadPreset("3");
+
+const flowIds = ["flw-guest","flw-service","flw-logistics","flw-staff","flw-egress"];
+[...flowIds, "chk-struct", "chk-mep", "chk-diag", "chk-anim", "chk-ghost"].forEach(id => document.getElementById(id).addEventListener("change", renderAll));
+document.getElementById("btn-flow-all").onclick = () => {
+  const anyOff = flowIds.some(id => !document.getElementById(id).checked);
+  flowIds.forEach(id => { document.getElementById(id).checked = anyOff; });
+  renderAll();
+};
+
+document.getElementById("btn-copy-json").onclick = async () => {
+  try { await navigator.clipboard.writeText(document.getElementById("json-preview").textContent); } catch (e) {}
+  const t = document.getElementById("copy-toast");
+  t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2500);
+};
+document.getElementById("btn-dl-json").onclick = () => {
+  const blob = new Blob([document.getElementById("json-preview").textContent], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `block_diagram_5bomon_PA${activePreset}.json`; a.click();
+};
+
+renderAll();
+</script>
+</body>
+</html>
